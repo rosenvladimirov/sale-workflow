@@ -1,0 +1,153 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+#	* sale_order_digitized_signature
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 11.0+e-20191023\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2021-04-21 14:03+0000\n"
+"PO-Revision-Date: 2021-04-21 14:03+0000\n"
+"Last-Translator: <>\n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: sale_order_digitized_signature
+#: model:ir.ui.view,arch_db:sale_order_digitized_signature.view_order_form_sign
+msgid "Add set in sale order line"
+msgstr "Add set in sale order line"
+
+#. module: sale_order_digitized_signature
+#: model:ir.ui.view,arch_db:sale_order_digitized_signature.view_order_form_sign
+msgid "Cancel"
+msgstr "Cancel"
+
+#. module: sale_order_digitized_signature
+#: model:ir.model.fields,field_description:sale_order_digitized_signature.field_sale_order_sign_report_sign
+msgid "Choice report"
+msgstr "Choice report"
+
+#. module: sale_order_digitized_signature
+#: model:ir.model.fields,field_description:sale_order_digitized_signature.field_sale_order_sign_create_uid
+msgid "Created by"
+msgstr "Δημιουργήθηκε από"
+
+#. module: sale_order_digitized_signature
+#: model:ir.model.fields,field_description:sale_order_digitized_signature.field_sale_order_sign_create_date
+msgid "Created on"
+msgstr "Δημιουργήθηκε στις"
+
+#. module: sale_order_digitized_signature
+#: model:ir.model.fields,field_description:sale_order_digitized_signature.field_sale_order_customer_signature
+#: model:ir.model.fields,field_description:sale_order_digitized_signature.field_sale_order_sign_customer_signature
+msgid "Customer acceptance"
+msgstr "Customer acceptance"
+
+#. module: sale_order_digitized_signature
+#: model:ir.model.fields,field_description:sale_order_digitized_signature.field_sale_order_sign_customer_sign
+msgid "Customer sign"
+msgstr "Customer sign"
+
+#. module: sale_order_digitized_signature
+#: model:ir.model.fields,field_description:sale_order_digitized_signature.field_sale_order_sign_display_name
+msgid "Display Name"
+msgstr "Εμφάνιση Ονόματος"
+
+#. module: sale_order_digitized_signature
+#: model:ir.model.fields,field_description:sale_order_digitized_signature.field_sale_order_sign_id
+msgid "ID"
+msgstr "Κωδικός"
+
+#. module: sale_order_digitized_signature
+#: selection:sale.order.sign,state:0
+msgid "Invoice"
+msgstr "Τιμολόγιο"
+
+#. module: sale_order_digitized_signature
+#: model:ir.model.fields,field_description:sale_order_digitized_signature.field_sale_order_sign___last_update
+msgid "Last Modified on"
+msgstr "Τελευταία τροποποίηση στις"
+
+#. module: sale_order_digitized_signature
+#: model:ir.model.fields,field_description:sale_order_digitized_signature.field_sale_order_sign_write_uid
+msgid "Last Updated by"
+msgstr "Τελευταία Ενημέρωση από"
+
+#. module: sale_order_digitized_signature
+#: model:ir.model.fields,field_description:sale_order_digitized_signature.field_sale_order_sign_write_date
+msgid "Last Updated on"
+msgstr "Τελευταία Ενημέρωση στις"
+
+#. module: sale_order_digitized_signature
+#: model:ir.model.fields,field_description:sale_order_digitized_signature.field_sale_order_sign_model_type
+msgid "Model"
+msgstr "Μοντέλο"
+
+#. module: sale_order_digitized_signature
+#: model:ir.model.fields,field_description:sale_order_digitized_signature.field_sale_order_sign_model
+msgid "Model Name"
+msgstr "Όνομα Υποδείγματος"
+
+#. module: sale_order_digitized_signature
+#: model:ir.ui.view,arch_db:sale_order_digitized_signature.view_order_form_sign
+msgid "Print"
+msgstr "Εκτύπωση"
+
+#. module: sale_order_digitized_signature
+#: model:ir.model,name:sale_order_digitized_signature.model_sale_order
+msgid "Quotation"
+msgstr "ΠΡΟΣΦΟΡΑ"
+
+#. module: sale_order_digitized_signature
+#: selection:sale.order.sign,state:0
+msgid "Sale order"
+msgstr "Sale order"
+
+#. module: sale_order_digitized_signature
+#: model:ir.ui.view,arch_db:sale_order_digitized_signature.view_order_form_sign
+msgid "Save"
+msgstr "ΑΠΟΘΗΚΕΥΣΗ"
+
+#. module: sale_order_digitized_signature
+#: model:ir.ui.view,arch_db:sale_order_digitized_signature.view_order_form_signature
+msgid "Sign Order"
+msgstr "Υπογραφή Παραγγελίας"
+
+#. module: sale_order_digitized_signature
+#: model:ir.actions.act_window,name:sale_order_digitized_signature.act_open_wizard_order_form_sign
+msgid "Sign sale order"
+msgstr "Sign sale order"
+
+#. module: sale_order_digitized_signature
+#: model:ir.model.fields,field_description:sale_order_digitized_signature.field_sale_order_sign_picking_id
+msgid "Sing Picking"
+msgstr "Sing Picking"
+
+#. module: sale_order_digitized_signature
+#: model:ir.model.fields,field_description:sale_order_digitized_signature.field_sale_order_sign_invoice_ids
+msgid "Sing invoice"
+msgstr "Sing invoice"
+
+#. module: sale_order_digitized_signature
+#: model:ir.model.fields,field_description:sale_order_digitized_signature.field_sale_order_sign_order_id
+msgid "Sing order"
+msgstr "Sing order"
+
+#. module: sale_order_digitized_signature
+#: selection:sale.order.sign,state:0
+msgid "Stock picking"
+msgstr "Stock picking"
+
+#. module: sale_order_digitized_signature
+#: model:ir.model.fields,field_description:sale_order_digitized_signature.field_sale_order_sign_state
+msgid "Type form"
+msgstr "Type form"
+
+#. module: sale_order_digitized_signature
+#: model:ir.model,name:sale_order_digitized_signature.model_sale_order_sign
+msgid "Wizard model to sing ready document"
+msgstr "Wizard model to sing ready document"
+

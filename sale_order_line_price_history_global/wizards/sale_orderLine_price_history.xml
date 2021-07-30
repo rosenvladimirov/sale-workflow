@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2019 Tecnativa - Ernesto Tejeda
+     License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl). -->
+<odoo>
+    <record id="sale_order_line_price_history_view_form" model="ir.ui.view">
+        <field name="name">sale.order.line.price.history.view.form</field>
+        <field name="model">sale.order.line.price.history</field>
+        <field name="inherit_id" ref="sale_order_line_price_history.sale_order_line_price_history_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='quants']/group" position="inside">
+                <group>
+                    <field name="g_quantity"/>
+                    <field name="g_reserved_quantity"/>
+                </group>
+            </xpath>
+            <xpath expr="//page[@name='quants']" position="inside">
+                <field name="g_quant_ids" nolabel="1" context="{'search_default_internal_loc': 1, 'search_default_locationgroup':1}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

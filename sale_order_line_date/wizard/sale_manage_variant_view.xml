@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="sale_manage_variant_form">
+        <field name="model">sale.manage.variant</field>
+        <field name="inherit_id" ref="sale_order_varian_mgmt_sets.sale_order_varian_mgmt_sets" />
+        <field name="arch" type="xml">
+            <xpath expr="//tree/field[@name='value_x']" position="before">
+                <field name="requested_date_ids"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

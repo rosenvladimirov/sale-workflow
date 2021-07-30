@@ -1,0 +1,48 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+#	* sale_product_set_lot_selection
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 11.0+e-20191023\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2021-04-21 14:03+0000\n"
+"PO-Revision-Date: 2021-04-21 14:03+0000\n"
+"Last-Translator: <>\n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: sale_product_set_lot_selection
+#: model:ir.model.fields,field_description:sale_product_set_lot_selection.field_product_set_add_block_split
+msgid "Block split rows"
+msgstr "Block split rows"
+
+#. module: sale_product_set_lot_selection
+#: model:ir.model.fields,field_description:sale_product_set_lot_selection.field_product_set_add_line_lot_id
+msgid "Lot/SN"
+msgstr "Lot/SN"
+
+#. module: sale_product_set_lot_selection
+#: model:ir.model,name:sale_product_set_lot_selection.model_product_set_add_line
+#: model:ir.model,name:sale_product_set_lot_selection.model_product_set_line
+msgid "Product set line"
+msgstr "Редове в Комплекти"
+
+#. module: sale_product_set_lot_selection
+#: model:ir.model,name:sale_product_set_lot_selection.model_sale_order
+msgid "Quotation"
+msgstr "Заявка"
+
+#. module: sale_product_set_lot_selection
+#: model:ir.model.fields,field_description:sale_product_set_lot_selection.field_product_set_line_expand_line
+msgid "Split by Q-ty"
+msgstr "Split by Q-ty"
+
+#. module: sale_product_set_lot_selection
+#: model:ir.model,name:sale_product_set_lot_selection.model_product_set_add
+msgid "Wizard model to add product set into a quotation"
+msgstr "Wizard model to add product set into a quotation"
+

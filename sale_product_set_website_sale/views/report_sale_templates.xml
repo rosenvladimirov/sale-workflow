@@ -1,0 +1,753 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+<template id="report_saleorder_pset_website_sale_document">
+    <t t-call="web.external_layout">
+    <t t-set="doc" t-value="doc.with_context({'lang':doc.partner_id.lang})"/>
+    <t t-set="o" t-value="doc"/>
+    <!-- Is there a discount on at least one line? -->
+    <t t-set="display_discount" t-value="any([l.discount for l in doc.order_line])"/>
+    <t t-set="display_pictures" t-value="any([l.product_id.image_small for l in doc.order_line if doc.print_image and l.product_id and l.product_id.image_small])"/>
+    <div class="page">
+        <div class="row" name="tmplname">
+            <div class="o_bulgaria_name" name="tmpldocname">
+                <div class="col-xs-12 pull-left">
+                    <h4>
+                        <t t-if="doc_name">
+                            <span t-esc="doc_name"/>
+                        </t>
+                        <t t-else="">
+                            <t t-if="not (env.context.get('proforma', False) or is_pro_forma)">
+                                <span t-if="doc.state in ['sale','done']">Order # </span>
+                                <span t-if="doc.state in ['draft','sent']">Quotation # </span>
+                                <span t-if="doc.state == 'cancel'">Canceled Order # </span>
+                            </t>
+                            <t t-if="env.context.get('proforma', False) or is_pro_forma">
+                                <span>Proforma Invoice # </span>
+                            </t>
+                        </t>
+                        <span t-field="doc.name"/>
+                    </h4>
+                </div>
+                <div class="col-xs-4 pull-right" name="doctype">
+                    <h4>
+                            <t t-if="original == 'ORIGINAL'">
+                                <span>ORIGINAL</span>
+                            </t>
+                            <t t-if="original == 'COPY'">
+                                <span>COPY</span>
+                            </t>
+                    </h4>
+                </div>
+            </div>
+        </div>
+        <div name="note12" class="row" id="clear-informations" t-if="'note1' in o._fields and (o.note1 and o.note1 != '&lt;p&gt;&lt;br&gt;&lt;/p&gt;')">
+            <p t-if="o.note1">
+                <span t-field="o.note1"/>
+            </p>
+        </div>
+        <div class="row mt8 mb8" name="informations1">
+            <div class="col-xs-6" name="infol">
+                <t t-if="not is_pro_forma">
+                    <div class="text-center" name="invoice_shipping_address">
+                        <span class="o_bulgaria_custom_cells" t-if="doc.partner_shipping_id == doc.partner_invoice_id">Invoicing and shipping address:</span>
+                        <span class="o_bulgaria_custom_cells" t-if="doc.partner_shipping_id != doc.partner_invoice_id">Invoicing address:</span>
+                    </div>
+                    <t t-if="doc.partner_invoice_id">
+                        <div t-field="doc.partner_invoice_id" t-options="{'widget': 'contact', 'fields': ['address', 'name'], 'no_marker': True, 'phone_icons': True}" name="invoice_address"/>
+                        <p t-if="doc.partner_id.vat"><t t-esc="doc.partner_id.country_id.vat_label or 'TIN'"/>: <span t-field="doc.partner_id.vat"/></p>
+                    </t>
+                    <t t-if="doc.partner_shipping_id != doc.partner_invoice_id">
+                        <div class="text-center" name="shipping_address">
+                            <span class="o_bulgaria_custom_cells">Hospital address:</span>
+                            <div t-field="doc.partner_shipping_id" t-options="{'widget': 'contact', 'fields': ['address', 'name', 'phone', 'mobile'], 'no_marker': True, 'phone_icons': True}"/>
+                        </div>
+                    </t>
+                </t>
+                <t t-if="env.context.get('proforma', False) or is_pro_forma">
+                    <t t-if="doc.partner_shipping_id != doc.partner_invoice_id">
+                        <div class="text-center" t-if="doc.partner_shipping_id != doc.partner_invoice_id" name="shipping_address_proforma">
+                            <span class="o_bulgaria_custom_cells">Shipping address:</span>
+                            <div t-field="doc.partner_shipping_id" t-options="{'widget': 'contact', 'fields': ['address', 'name', 'phone', 'mobile'], 'no_marker': True, 'phone_icons': True}"/>
+                        </div>
+                    </t>
+                </t>
+                <hr/>
+                <div class="row" t-if="doc.partner_contact_id">
+                    <div class="col-xs-12">
+                        <div t-field="doc.partner_contact_id" t-options="{'widget': 'contact', 'fields': ['name', 'phone', 'mobile'], 'no_marker': True, 'phone_icons': True}"/>
+                    </div>
+                </div>
+                <div class="row" t-if="doc.assistant_contact_ids">
+                    <ol class="col-xs-12" style="margin-left: 15px !important; margin-right: 15px !important;">
+                        <li t-foreach="doc.assistant_contact_ids" t-as="assistant">
+                            <div t-esc="assistant" t-options="{'widget': 'contact', 'fields': ['name', 'phone', 'mobile'], 'no_marker': True, 'phone_icons': True}"/>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+            <div class="col-xs-6" name="patient">
+                <div class="row">
+                    <div class="col-sm-12 text-center">
+                        <span class="o_bulgaria_custom_cells">Patient data</span>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-xs-4">
+                        <span class="o_bulgaria_custom_cells">Surgery date</span>
+                    </div>
+                    <div class="col-xs-8">
+                        <span t-field="doc.patient_surgery_date"/>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-xs-4">
+                        <span class="o_bulgaria_custom_cells">Patient alias</span>
+                    </div>
+                    <div class="col-xs-8">
+                        <span t-field="doc.patient_name"/>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-xs-4">
+                        <span class="o_bulgaria_custom_cells">Patient Incident number</span>
+                    </div>
+                    <div class="col-xs-8">
+                        <span t-field="doc.patient_incident_nr"/>
+                    </div>
+                </div>
+                <hr/>
+                <div class="row">
+                    <div class="col-xs-12">
+                        <span t-field="doc.user_id"/>
+                    </div>
+                </div>
+                <div class="row" t-if="doc.assistant_user_ids">
+                    <ol class="col-xs-12" style="margin-left: 15px !important; margin-right: 15px !important;">
+                        <li t-foreach="doc.assistant_user_ids" t-as="assistant">
+                            <div t-esc="assistant.name"/>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+        <t t-if="env.context.get('proforma', False) or is_pro_forma" name="dealpartner">
+            <t t-call="l10n_bg_extend.dealpartner"/>
+        </t>
+        <div class="row mt8 mb8" name="salebody">
+            <div class="col-xs-12">
+                <t t-foreach="doc.order_lines_sets_layouted()" t-as="page">
+                    <div class="wrapping-div">
+                        <table class="table table-condensed">
+                            <thead>
+                                <tr>
+                                    <th name="count" t-translation="off" style="width:2%;">№</th>
+                                    <t t-if="display_pictures" name="images">
+                                        <th colspan="2">Description</th>
+                                    </t>
+                                    <t t-else="">
+                                        <th>Description</th>
+                                    </t>
+                                    <th class="text-right" name="hqty">Quantity</th>
+                                    <th class="text-center" name="huom">Unit measure</th>
+                                    <th class="text-right" name="hunitprice">Unit Price</th>
+                                    <th t-if="display_discount" class="text-right" groups="sale.group_discount_per_so_line" name="hdiscount">Disc.(%)</th>
+                                    <th class="text-right" name="htaxes">Taxes</th>
+                                    <th class="text-right" groups="sale.group_show_price_subtotal" name="hamount">Amount</th>
+                                    <th class="text-right price_tax_included" groups="sale.group_show_price_total" name="htotal">Total Price</th>
+                                </tr>
+                           </thead>
+                            <tbody class="sale_tbody">
+                                <t t-set="detail" t-value="0"/>
+                                <t t-foreach="page" t-as="layout_category">
+                                    <!-- <span t-esc="layout_category_size"/>:<span t-esc="page_size"/> -->
+                                    <t t-if="layout_category_size &gt; 0 or page_size &gt; 0" groups="sale.group_sale_layout">
+                                        <tr class="active">
+                                            <td name="count" class="o_bulgaria_cells"><span t-esc="layout_category_index+1"/></td>
+                                            <t t-if="layout_category['quantity'] &gt; 0 and layout_category['price_unit'] &gt; 0">
+                                                <t t-if="display_pictures" name="images">
+                                                    <!--
+                                                    <t t-if="doc.print_image and layout_category['pset'].image_small">
+                                                        <t t-if="layout_category['pset'].image_small">
+                                                            <td class="o_bulgaria_cells"><span t-esc="layout_category['pset'].image_small" t-field-options='{"widget": "image"}'/></td>
+                                                        </t>
+                                                        <td colspan="1" class="o_bulgaria_cells" name="plinename2">
+                                                            <t t-esc="layout_category['name']" name="pdescription"/>
+                                                        </td>
+                                                    </t>
+                                                    -->
+                                                    <td colspan="2" class="o_bulgaria_cells" name="plinename2">
+                                                        <t t-esc="layout_category['name']" name="pdescription"/>
+                                                    </td>
+                                                </t>
+                                                <t t-else="">
+                                                    <td colspan="1" class="o_bulgaria_cells" name="pslinename">
+                                                        <t name="pset2" t-esc="layout_category['name']"/>
+                                                    </td>
+                                                </t>
+                                                <t t-if="not doc.print_sets">
+                                                    <td class="text-right o_bulgaria_cells" name="iqty">
+                                                        <span t-esc="layout_category['quantity']"/>
+                                                    </td>
+                                                    <td colspan="4" class="o_bulgaria_cells" groups="sale.group_show_price_subtotal" name="isubtotal_th_vat"/>
+                                                    <td colspan="4" class="o_bulgaria_cells" groups="sale.group_show_price_total" name="isubtotal_wt_vat"/>
+                                                </t>
+                                                <t t-else="">
+                                                    <t t-set="subtotal" t-value="sum(line.price_subtotal for line in layout_category['lines'])"/>
+                                                    <t t-set="sumtotal" t-value="sum(line.price_total for line in layout_category['lines'])"/>
+                                                    <t t-if="layout_category['quantity'] &gt; 0">
+                                                        <!-- <td class="o_bulgaria_cells"/> -->
+                                                        <t t-set="unit_price" t-value="layout_category['quantity'] &gt; 0 and subtotal/layout_category['quantity'] or subtotal"/>
+                                                        <td class="text-right o_bulgaria_cells" name="sqqty">
+                                                            <span t-esc="layout_category['quantity']"/>
+                                                        </td>
+                                                        <td class="text-right o_bulgaria_cells" name="squom"/>
+                                                        <td class="text-right o_bulgaria_cells" name="squnit_price">
+                                                            <span t-esc="unit_price" t-options="{'widget': 'monetary', 'display_currency': doc.pricelist_id.currency_id}"/>
+                                                        </td>
+                                                        <td class="o_bulgaria_cells" groups="sale.group_discount_per_so_line" name="sqdiscount"/>
+                                                        <td name="sqtax_detail" class="o_bulgaria_cells text-right">
+                                                            <span t-esc="', '.join(map(lambda x: (x.description or x.name), list(set([l.tax_id for l in layout_category['lines'] if l.tax_id]))))"/>
+                                                        </td>
+                                                    </t>
+                                                    <t t-else="">
+                                                        <td colspan="3" class="o_bulgaria_cells" name="sqqtyprice"/>
+                                                        <td class="o_bulgaria_cells" groups="sale.group_discount_per_so_line" name="sqqdiscount"/>
+                                                        <td class="o_bulgaria_cells" name="sqqtax_detail"/>
+                                                    </t>
+                                                    <td class="text-right o_bulgaria_cells" groups="sale.group_show_price_subtotal" name="ssubtotal_th_vat">
+                                                        <span t-esc="subtotal" t-options="{'widget': 'monetary', 'display_currency': doc.pricelist_id.currency_id}"/>
+                                                    </td>
+                                                    <td class="o_bulgaria_cells_clear" groups="sale.group_show_price_total" name="ssubtotal_wt_vat">
+                                                        <span t-esc="sumtotal" t-options="{'widget': 'monetary', 'display_currency': doc.pricelist_id.currency_id}"/>
+                                                    </td>
+                                                </t>
+                                            </t>
+                                            <t t-else="">
+                                                <t t-if="display_pictures" name="images">
+                                                    <td colspan="7" class="o_bulgaria_cells_clear" name="elinename">&amp;bull;
+                                                        <t name="pset13" t-esc="layout_category['name']"/>
+                                                    </td>
+                                                </t>
+                                                <t t-else="">
+                                                    <td colspan="6" class="o_bulgaria_cells_clear" name="edlinename">&amp;bull;
+                                                        <t name="pset131" t-esc="layout_category['name']"/>
+                                                    </td>
+                                                </t>
+                                                <t t-set="detail" t-value="1"/>
+                                            </t>
+                                        </tr>
+                                    </t>
+                                    <t t-if="not doc.print_sets or detail == 1 or layout_category['split_sets']">
+                                    <!-- Lines associated -->
+                                    <t t-foreach="layout_category['lines']" t-as="l">
+                                        <tr>
+                                            <td><span t-esc="layout_category_index+1"/>.<span t-esc="l_index+1"/></td>
+                                            <t t-if="doc.print_image">
+                                                <t t-if="l.product_id and l.product_id.image_small">
+                                                    <td><span t-field="l.product_id.image_small" t-field-options="{'widget': 'image'}"/></td>
+                                                </t>
+                                                <t t-if="display_pictures and not (l.product_id and l.product_id.image_small)">
+                                                    <td/>
+                                                </t>
+                                            </t>
+                                            <td name="linename">
+                                                <span t-field="l.name"/>
+                                            </td>
+                                            <td name="qty" class="text-center">
+                                                <span t-field="l.product_uom_qty" t-options="{'widget': 'float', 'decimal_precision': 'report_float'}"/>
+                                            </td>
+                                            <td name="uom" class="text-right">
+                                                <span t-field="l.product_uom" groups="product.group_uom"/>
+                                            </td>
+                                            <td name="unit_price" class="text-right">
+                                                <span t-field="l.price_unit" t-options="{'widget': 'monetary', 'display_currency': doc.pricelist_id.currency_id}"/>
+                                            </td>
+                                            <td t-if="display_discount" class="text-right" groups="sale.group_discount_per_so_line" name="discount">
+                                                <span t-field="l.discount"/>
+                                            </td>
+                                            <td name="tax_detail" class="text-right">
+                                                <span t-esc="', '.join(map(lambda x: (x.description or x.name), l.tax_id))"/>
+                                            </td>
+                                            <td name="subtotal_th_vat" class="text-right" groups="sale.group_show_price_subtotal">
+                                                <span t-field="l.price_subtotal" t-options="{'widget': 'monetary', 'display_currency': doc.pricelist_id.currency_id}"/>
+                                            </td>
+                                            <td name="subtotal_wt_vat" class="text-right" groups="sale.group_show_price_total">
+                                                <span t-field="l.price_total" t-options="{'widget': 'monetary', 'display_currency': doc.pricelist_id.currency_id}"/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                    </t>
+                                    <t t-if="not doc.print_sets or detail == 1">
+                                        <t t-if="(layout_category_size &gt; 0 or page_size &gt; 0) and layout_category['subtotal']" groups="sale.group_sale_layout">
+                                            <tr class="text-right" name="addinfo">
+                                                <t t-set="subtotal" t-value="sum(line.price_subtotal for line in layout_category['lines'])"/>
+                                                <t t-set="unit_price" t-value="layout_category['quantity'] &gt; 0 and subtotal/layout_category['quantity'] or subtotal"/>
+
+                                                <td colspan="9" class="text-right">
+                                                    <strong>Subtotal: </strong>
+                                                    <t t-if="layout_category['quantity'] &gt; 0">
+                                                    (<span t-esc="layout_category['quantity']"/>*<span t-esc="unit_price" t-options="{'widget': 'monetary', 'display_currency': doc.pricelist_id.currency_id}"/>)
+                                                    </t>
+                                                    <span t-esc="subtotal" t-options="{'widget': 'monetary', 'display_currency': doc.pricelist_id.currency_id}"/>
+                                                </td>
+
+                                            </tr>
+                                        </t>
+                                    </t>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                    <t t-if="page_index &lt; page_size - 1" groups="sale.group_sale_layout">
+                        <p style="page-break-before:always;"> </p>
+                    </t>
+                </t>
+            </div>
+        </div>
+        <div name="note21" class="row mt8" id="clear-informations" t-if="'note2' in o._fields and (o.note2 and o.note2 != '&lt;p&gt;&lt;br&gt;&lt;/p&gt;')">
+            <p t-if="o.note2">
+                <span t-field="o.note2"/>
+            </p>
+        </div>
+    </div>
+</t>
+</template>
+
+<template id="report_saleorder_pset_cy_document">
+    <t t-set="doc" t-value="doc.with_context({'lang':doc.partner_id.lang})"/>
+    <t t-set="o" t-value="doc"/>
+    <t t-set="user_doc" t-value="doc.user_id.partner_id"/>
+
+    <div class="page">
+        <div class="row" name="tmplname">
+            <div class="o_bulgaria_name" name="tmpldocname">
+                <div class="col-xs-8 pull-left">
+                    <h4>
+                        <t t-if="original == 'ANNEX_6'">
+                            <span>MEDICAL DEVICE USAGE FORM – Z CATALOGUE PRODUCTS</span>
+                        </t>
+                        <t t-if="original == 'ANNEX_1'">
+                            <span>PROOF OF USAGE FOR MEDICAL DEVICES</span>
+                        </t>
+                    </h4>
+                </div>
+                <div class="col-xs-4 pull-right" name="doctype">
+                    <h4>
+                        <t t-if="original == 'ANNEX_6'">
+                            <span>ANNEX 6</span>
+                        </t>
+                        <t t-if="original == 'ANNEX_1'">
+                            <span>ANNEX 1</span>
+                        </t>
+                    </h4>
+                </div>
+            </div>
+        </div>
+        <t t-if="original == 'ANNEX_6'">
+            <div class="row mt8 mb8" name="annexheader">
+                <div class="col-xs-12">
+                    <t t-if="doc.patient_surgery_date">
+                        <t t-set="note_header" t-value="'Today, %s, the undersigned:' % doc.patient_surgery_date"/>
+                    </t>
+                    <t t-else="">
+                        <t t-set="note_header" t-value="'Today, ..............., the undersigned:'"/>
+                    </t>
+                    <p><span t-esc="note_header"/></p>
+                </div>
+            </div>
+        </t>
+        <div class="row mt8 mb8" name="annexheader">
+            <div class="col-xs-12">
+                <t t-if="original == 'ANNEX_1'">
+                    <table class="table table-condensed">
+                        <thead>
+                            <tr>
+                                <th class="text-center" colspan="2">SURGEON DATA</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>NAME AND SURNAME</td>
+                                <td><span t-field="doc.partner_contact_id"/></td>
+                            </tr>
+                            <tr>
+                                <td>SURGEON HIO CODE</td>
+                                <td><span t-esc="doc.partner_contact_id.job_position_id.name"/></td>
+                            </tr>
+                            <tr>
+                                <td>SPECIALTY</td>
+                                <td><span t-esc="doc.partner_contact_id.code_hio"/></td>
+                            </tr>
+                            <tr>
+                                <td>HOSPITAL</td>
+                                <td><span t-field="doc.partner_shipping_id"/></td>
+                            </tr>
+                            <tr>
+                                <td>HOSPITAL HIO CODE</td>
+                                <td><span t-esc="doc.partner_shipping_id.code_hio"/></td>
+                            </tr>
+                            <tr>
+                                <td>HOSPITAL TEL NUMBER</td>
+                                <td><span t-esc="doc.partner_contact_id.phone"/></td>
+                            </tr>
+                            <tr>
+                                <td>HOSPITAL E-MAIL</td>
+                                <td><span t-esc="doc.partner_contact_id.email"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </t>
+                <t t-if="original == 'ANNEX_6'">
+                    <table class="table table-condensed">
+                        <thead>
+                            <tr>
+                                <th class="text-center" colspan="2">COMPANY DATA</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    Name
+                                </td>
+                                <td>
+                                    <span t-esc="doc.user_id.name and doc.user_id.name.split(' ')[0] or user_doc.display_name_en"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    Family Name
+                                </td>
+                                <td>
+                                    <span t-esc="doc.user_id.name and doc.user_id.name.split(' ')[-1] or user_doc.display_name_en"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    ID Number
+                                </td>
+                                <td>
+                                    <span t-esc="user_doc.id_numbers and user_doc.id_numbers[0].name or ''"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                   Company
+                                </td>
+                                <td>
+                                    <span t-field="doc.company_id"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    Company Email
+                                </td>
+                                <td>
+                                    <span t-esc="doc.company_id.email"/>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </t>
+            </div>
+        </div>
+        <div class="row mt8 mb8" name="annexsubheader">
+            <div class="col-xs-12">
+                <p>I hereby declare that the following medical devices / consumables as described in Z Catalogue have been used in the hospital as stated below:</p>
+            </div>
+        </div>
+        <div class="row mt8 mb8" name="annexsalebody">
+            <div class="col-xs-12">
+                <t t-if="original == 'ANNEX_1'">
+                    <!-- USED MEDICAL DEVICES LIST -->
+                    <table class="table table-condensed">
+                        <thead>
+                            <tr>
+                                <th class="text-center" colspan="2">USED MEDICAL DEVICES LIST</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>PATIENT NAME:</td>
+                                <td><span t-field="doc.partner_patient_id"/></td>
+                            </tr>
+                            <tr>
+                                <td>ΑΡ. ΤΑΥΤΟΤΗΤΑΣ:</td>
+                                <td><span t-field="doc.id_number_id"/></td>
+                            </tr>
+                            <tr>
+                                <td>ΑΡ. ΜΗΤΡΩΟΥ ΓεΣΥ:</td>
+                                <td><span t-field="doc.patient_clinical_case_number"/></td>
+                            </tr>
+                            <tr>
+                                <td>ΗΜΕΡΟΜΗΝΙΑ ΧΡΗΣΗΣ:</td>
+                                <td><span t-field="doc.patient_surgery_date"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <t t-set="qty_sum" t-value="0"/>
+                    <t t-foreach="doc.order_lines_sets_layouted()" t-as="page">
+                        <div class="wrapping-div">
+                            <table class="table table-condensed">
+                                <thead>
+                                    <tr>
+                                        <th name="count" t-translation="off" style="width:2%;">№</th>
+                                        <th>ZC Code</th>
+                                        <th>ZC DESCRIPTION</th>
+                                        <th>FUND CONFIRMATION</th>
+                                        <th>QTY</th>
+                                    </tr>
+                               </thead>
+                                <tbody class="sale_tbody">
+                                    <t t-set="detail" t-value="0"/>
+                                    <t t-foreach="page" t-as="layout_category">
+                                        <!-- <span t-esc="layout_category_size"/>:<span t-esc="page_size"/> -->
+                                        <t t-if="layout_category['pset']">
+                                            <tr>
+                                                <td name="count"><span t-esc="layout_category_index+1"/></td>
+                                                <td>
+                                                    <span name="gesy_desc" t-esc="layout_category['pset'].mdcy_rei_code"/>
+                                                </td>
+                                                <td>
+                                                    <span name="gesy_desc" t-esc="layout_category['pset'].mdcy_gesy_desc"/>
+                                                </td>
+                                                <td>
+                                                    <span name="found" t-esc="doc.patient_fund_confirmation"/>
+                                                </td>
+                                                <td class="text-center">
+                                                    <span name="qty" t-esc="layout_category['quantity']" t-options="{'widget': 'float', 'decimal_precision': 'report_float'}"/>
+                                                </td>
+                                                <t t-set="qty_sum" t-value="qty_sum+layout_category['quantity']"/>
+                                            </tr>
+                                        </t>
+                                        <t t-else="">
+                                            <t t-foreach="layout_category['lines']" t-as="l">
+                                            <tr>
+                                                <td><span t-esc="layout_category_index+l_index+1"/></td>
+                                                <td>
+                                                    <span t-field="l.product_id.mdcy_rei_code"/>
+                                                </td>
+                                                <td>
+                                                    <span name="gesy_desc" t-esc="l.product_id.mdcy_gesy_desc"/>
+                                                </td>
+                                                <td>
+                                                    <span name="found" t-esc="doc.patient_fund_confirmation"/>
+                                                </td>
+                                                <td name="lqty" class="text-center">
+                                                    <span t-field="l.product_uom_qty" t-options="{'widget': 'float', 'decimal_precision': 'report_float'}"/>
+                                                </td>
+                                                <t t-set="qty_sum" t-value="qty_sum+l.product_uom_qty"/>
+                                            </tr>
+                                        </t>
+                                        </t>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                        <t t-if="page_index &lt; page_size - 1">
+                            <p style="page-break-before:always;"> </p>
+                        </t>
+                    </t>
+                    <div class="clearfix" name="saletotal">
+                        <div class="row" name="total">
+                            <div class="col-xs-4 pull-right">
+                                <table class="table table-condensed" style="min-width: 200px;max-width: 350px;">
+                                    <tr class="border-black" style="border-bottom:1px solid #dddddd;">
+                                        <td><strong>TOTAL QUANTITY</strong></td>
+                                        <td class="text-center">
+                                            <span t-esc="qty_sum" t-options="{'widget': 'float', 'decimal_precision': 'report_float'}"/>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+                <t t-if="original == 'ANNEX_6'">
+                    <table class="table table-condensed">
+                        <thead>
+                            <tr>
+                                <th class="text-center" colspan="2">USED MEDICAL DEVICES LIST</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>PATIENT INCIDENT NUMBER:</td>
+                                <td><span t-field="doc.patient_incident_nr"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <t t-set="qty_sum" t-value="0"/>
+                    <t t-foreach="doc.order_lines_sets_layouted()" t-as="page">
+                        <div class="wrapping-div">
+                            <table class="table table-condensed">
+                                <thead>
+                                    <tr>
+                                        <th name="count" t-translation="off" style="width:2%;">№</th>
+                                        <th style="min-width: 20% !important;">ZC Code</th>
+                                        <th>QTY</th>
+                                        <th>LOT</th>
+                                        <th style="width: 40% !important;">PRODUCT STICKER</th>
+                                        <th>AUTHORISATION NUMBER</th>
+                                    </tr>
+                               </thead>
+                                <tbody class="sale_tbody">
+                                    <t t-set="detail" t-value="0"/>
+                                    <t t-foreach="page" t-as="layout_category">
+                                        <!-- <span t-esc="layout_category_size"/>:<span t-esc="page_size"/> -->
+                                        <t t-if="layout_category['pset']">
+                                            <tr>
+                                                <td style="height: 2em !important;" name="count"><span t-esc="layout_category_index+1"/></td>
+                                                <td style="height: 2em !important;">
+                                                    <span name="gesy_desc" t-esc="layout_category['pset'].mdcy_rei_code"/>
+                                                </td>
+                                                <td style="height: 2em !important;" class="text-center">
+                                                    <span name="qty" t-esc="layout_category['quantity']" t-options="{'widget': 'float', 'decimal_precision': 'report_float'}"/>
+                                                </td>
+                                                <td style="height: 2em !important;">
+                                                    <span name="lots" t-esc="layout_category.get('lots') and layout_category['lots'] or ''"/>
+                                                </td>
+                                                <td style="height: 2em !important;">
+                                                </td>
+                                                <td style="height: 2em !important;">
+                                                    <span t-field="doc.patient_fund_confirmation"/>
+                                                </td>
+                                                <t t-set="qty_sum" t-value="qty_sum+layout_category['quantity']"/>
+                                            </tr>
+                                        </t>
+                                        <t t-else="">
+                                            <t t-foreach="layout_category['lines']" t-as="l">
+                                            <tr>
+                                                <td style="height: 2em !important;"><span t-esc="layout_category_index+l_index+1"/></td>
+                                                <td style="height: 2em !important;">
+                                                    <span t-field="l.product_id.mdcy_rei_code"/>
+                                                </td>
+                                                <td style="height: 2em !important;" name="lqty" class="text-center">
+                                                    <span t-field="l.product_uom_qty" t-options="{'widget': 'float', 'decimal_precision': 'report_float'}"/>
+                                                </td>
+                                                <td style="height: 2em !important;">
+                                                    <span t-field="l.lot_id"/>
+                                                </td>
+                                                <td style="height: 2em !important;"/>
+                                                <td style="height: 2em !important;">
+                                                    <span name="found" t-esc="doc.patient_fund_confirmation"/>
+                                                </td>
+                                                <t t-set="qty_sum" t-value="qty_sum+l.product_uom_qty"/>
+                                            </tr>
+                                        </t>
+                                        </t>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                        <t t-if="page_index &lt; page_size - 1">
+                            <p style="page-break-before:always;"> </p>
+                        </t>
+                    </t>
+                    <div class="clearfix" name="saletotal">
+                        <div class="row" name="total">
+                            <div class="col-xs-4 pull-right">
+                                <table class="table table-condensed" style="min-width: 200px;max-width: 350px;">
+                                    <tr class="border-black" style="border-bottom:1px solid #dddddd;">
+                                        <td><strong>TOTAL QUANTITY</strong></td>
+                                        <td class="text-center">
+                                            <span t-esc="qty_sum" t-options="{'widget': 'float', 'decimal_precision': 'report_float'}"/>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt16 mb16">
+                        <div class="col-xs-6">
+                            <div class="row">
+                                <div class="col-xs-4">SALES REP SIGNATURE</div>
+                                <div class="col-xs-6"><img t-if="doc.user_id.digital_signature" t-att-src="'data:image/png;base64,' + doc.user_id.digital_signature.decode('utf-8')" style="max-height: 70px;"/></div>
+                            </div>
+                        </div>
+                        <div class="col-xs-6">
+                            <div class="row">
+                                <div class="col-xs-4">SURGEON SIGNATURE</div>
+                                <div class="col-xs-6"><img t-if="doc.customer_signature" t-att-src="'data:image/png;base64,' + doc.customer_signature.decode('utf-8')" style="max-height: 70px;"/></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-xs-12">
+                            <table class="table table-condensed">
+                                <thead>
+                                    <tr>
+                                        <th class="text-center" colspan="2">SURGEON DATA</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>NAME AND SURNAME</td>
+                                        <td><span t-field="doc.partner_contact_id"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td>SURGEON HIO CODE</td>
+                                        <td><span t-esc="doc.partner_contact_id.job_position_id.name"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td>SPECIALTY</td>
+                                        <td><span t-esc="doc.partner_contact_id.code_hio"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td>HOSPITAL</td>
+                                        <td><span t-field="doc.partner_shipping_id"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td>HOSPITAL HIO CODE</td>
+                                        <td><span t-esc="doc.partner_shipping_id.code_hio"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td>HOSPITAL TEL NUMBER</td>
+                                        <td><span t-esc="doc.partner_contact_id.phone"/></td>
+                                    </tr>
+                                    <tr>
+                                        <td>HOSPITAL E-MAIL</td>
+                                        <td><span t-esc="doc.partner_contact_id.email"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </t>
+            </div>
+        </div>
+    </div>
+</template>
+
+<template id="report_saleorder_sets">
+    <t t-call="web.html_container">
+        <t t-set="doc_name" t-value="'CHARGE FORM'"/>
+        <t t-foreach="docs" t-as="doc">
+            <t t-call="sale_product_set_website_sale.report_saleorder_pset_website_sale_document" t-lang="doc.partner_id.lang"/>
+        </t>
+    </t>
+</template>
+
+<template id="report_saleorder_cy_6_sets">
+    <t t-call="web.html_container">
+        <t t-set="original" t-value="'ANNEX_6'"/>
+        <t t-foreach="docs" t-as="doc">
+            <t t-call="web.external_layout">
+                <t t-call="sale_product_set_website_sale.report_saleorder_pset_cy_document" t-lang="doc.partner_id.lang"/>
+            </t>
+        </t>
+    </t>
+</template>
+
+<template id="report_saleorder_cy_1_sets">
+    <t t-call="web.html_container">
+        <t t-set="original" t-value="'ANNEX_1'"/>
+        <t t-foreach="docs" t-as="doc">
+            <t t-call="l10n_bg_extend.external_layout_bulgaria_clear">
+                <t t-call="sale_product_set_website_sale.report_saleorder_pset_cy_document" t-lang="doc.partner_id.lang"/>
+            </t>
+        </t>
+    </t>
+</template>
+
+</odoo>
