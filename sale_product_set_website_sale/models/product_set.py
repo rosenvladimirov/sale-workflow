@@ -11,102 +11,100 @@ _logger = logging.getLogger(__name__)
 
 
 class ProductSet(models.Model):
-    _inherit = 'product.set'
+    _name = 'product.set'
+    _inherit = ['product.set', 'website.seo.metadata', 'website.published.mixin']
 
-    session = fields.Char(help="Website session identifier where this product was setsed.")
+    session = fields.Char(help="Website session identifier where this product was set.")
     website_id = fields.Many2one('website', required=False, default=lambda self: self.env['res.config.settings'].website_id.id)
+    website_published = fields.Boolean(default=True)
 
     @api.model
     def _rm_from_set(self, product_set, product=False):
-        if product_set and product and self.state == 'draft':
-            pset = product_set.set_lines.search([('product_set_id', '=', product_set.id), ('product_id', '=', product.id)])
-            if pset:
-                pset.unlink()
-                if not product_set.set_lines.mapped('id'):
-                    product_set.state = 'draft'
-                    product_set.unlink()
+        if product_set and product:
+            pset_line = product_set.set_lines.search([('product_set_id', '=', product_set.id), ('product_id', '=', product.id)])
+            if pset_line and product_set.state == 'draft':
+                pset_line.unlink()
+        elif not product_set.set_lines.mapped('id'):
+            product_set.state = 'draft'
+            product_set.unlink()
         elif product_set and not product:
             product_set.state = 'draft'
             product_set.unlink()
         return product_set and product_set.id or False
 
     @api.model
-    def _add_to_set(self, pricelist_id, currency_id, website_id, price, product_id, product_set_id=False, partner_id=False, session=False):
-        sets = False
-        if not session:
-            sequence_code = self.env['ir.sequence'].sudo().next_by_code('product.set')
-        else:
-            sequence_code = session
-        partner = self.env['res.partner'].browse(partner_id)
-        if partner.parent_id:
-            partner = partner.parent_id
+    def _add_to_set(self, product_id, product_set_id, partner, pricelist_id=False, currency_id=False, website_id=False, price=None):
         product = self.env['product.product'].browse(product_id)
-        #_logger.info("Data to save %s:%s:%s:%s:%s" % (partner, product, product_set_id, sequence_code, session))
+        product_set = self.env['product.set'].browse(product_set_id)
+
         if partner and product:
-            product_set = self.env['product.set'].browse(product_set_id)
+            fp = self.env['account.fiscal.position'].get_fiscal_position(partner.id,
+                                                                    partner.address_get(['delivery', 'invoice'])[
+                                                                        'delivery']) or self.env[
+                'account.fiscal.position'].get_fiscal_position(partner.id, partner.id)
             if not product_set:
                 product_set = self.env['product.set'].search([("partner_id", "=", partner.id), ('state', '=', 'draft')], limit=1)
             if product_set and product_set.state == 'draft':
-                new_products = product_set.set_lines.search([('product_set_id', '=', product_set.id), ('product_id', '=', product.id)], limit=1)
+                old_products = product_set.set_lines.search([('product_set_id', '=', product_set.id), ('product_id', '=', product.id)], limit=1)
                 #_logger.info("product new _____________ %s:%s" % (new_products and new_products.product_id.name or new_products, product_set and product_set.name or product_set))
-                if new_products:
-                    for new_product in new_products:
-                        new_product.quantity = new_product.quantity + 1.0
-                    sets = True
+                if old_products:
+                    for old_product in old_products:
+                        old_product.quantity = old_product.quantity + 1.0
                 else:
-                    sets = product_set.write({
+                    res = product_set.write({
                         'set_lines': [(0, False, {'product_id': product.id, 'product_uom': self.env.context.get('uom') or product.uom_id.id, 'quantity': 1.0})],
                     })
-                if sets:
-                    sets = product_set
             else:
-                sets = product_set.create({
-                    'name': "car-%s" % sequence_code[-4],
+                sequence_code = self.env['ir.sequence'].sudo().next_by_code('product.set')
+                product_set = product_set.create({
+                    'name': "SET-%s" % sequence_code,
                     'code': sequence_code,
                     'partner_id': partner.id,
-                    'session': session,
                     'set_lines': [(0, False, {'product_id': product.id, 'product_uom': self.env.context.get('uom') or product.uom_id.id, 'quantity': 1.0})],
-                    'currency_id': currency_id,
+                    'currency_id': currency_id and currency_id or pricelist_id and pricelist_id.currency_id or False,
                     'pricelist_id': pricelist_id and pricelist_id or (partner.property_product_pricelist and partner.property_product_pricelist.id or False),
-                    'fiscal_position_id': self.env['account.fiscal.position'].get_fiscal_position(partner.id, partner.address_get(['delivery', 'invoice'])['delivery']) or self.env['account.fiscal.position'].get_fiscal_position(partner.id, partner.id),
+                    'fiscal_position_id': fp.id,
                     'website_id': website_id,
                 })
-        #_logger.info("Sets ___ %s" % sets)
-        return sets and sets.id or None
+        return product_set and product_set.id or None
 
     @api.model
     def current(self, limit=100, offset=False, search=''):
         """Get all sets items that belong to current user or session,
         filter products that are unpublished."""
+        self = self.sudo()
+        partner_id = self.env.user.partner_id.parent_id and self.env.user.partner_id.parent_id.id or self.env.user.partner_id.id
         if self._context.get("display_product_set_opened", False):
-            return self.sudo().search([
-                    ("partner_id", "=", self.env.user.partner_id.parent_id and self.env.user.partner_id.parent_id.id or self.env.user.partner_id.id),
+            return self.search(["|",
+                    ("partner_id", "=", partner_id),
+                    ('partner_id', '!=', False),
                     ("state", "=", "draft"),
                     ], limit=limit, offset=offset, order="state asc").filtered("active")
         domain = []
         if search:
             for srch in search.split(" "):
                 domain += ['|', ('code', 'ilike', srch), ('name', 'ilike', srch)]
-        return self.sudo().search([
-            ("partner_id", "=", self.env.user.partner_id.parent_id and self.env.user.partner_id.parent_id.id or self.env.user.partner_id.id)
-            ]+domain, limit=limit, offset=offset).filtered("active").sorted(key=lambda r: (r.name, r.code))
+        domain += ['|', ("partner_id", "=", partner_id), ('partner_id', '!=', False)]
+        return self.search(domain, limit=limit, offset=offset).filtered("active").sorted(key=lambda r: (r.name, r.code))
 
     @api.model
     def product_set_count(self, search=''):
         domain = []
+        partner_id = self.env.user.partner_id.parent_id and self.env.user.partner_id.parent_id.id or self.env.user.partner_id.id
         if search:
             for srch in search.split(" "):
                 domain += ['|', ('code', 'ilike', srch), ('name', 'ilike', srch)]
-        return self.sudo().search_count([
-            ("partner_id", "=", self.env.user.partner_id.parent_id and self.env.user.partner_id.parent_id.id or self.env.user.partner_id.id)
-            ]+domain)
+        domain += ['|', ("partner_id", "=", partner_id), ('partner_id', '!=', False)]
+        # _logger.info("SEARCH %s:%s" % (search, domain))
+        return self.sudo().search_count(domain)
 
     @api.model
     def current_set_products(self):
+        partner_id = self.env.user.partner_id.parent_id and self.env.user.partner_id.parent_id.id or self.env.user.partner_id.id
         return self.sudo().search([
             ('active', '=', True),
             ("state", "=", "draft"),
-            ("partner_id", "=", self.env.user.partner_id.parent_id and self.env.user.partner_id.parent_id.id or self.env.user.partner_id.id)
+            '|', ("partner_id", "=", partner_id), ('partner_id', '!=', False)
             ])
 
     @api.model

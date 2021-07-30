@@ -60,6 +60,35 @@ class SaleOrderLinePriceHistory(models.TransientModel):
         default=lambda self: self.env.context.get('default_product_uom_qty'),
     )
     custom_price_unit = fields.Float('For update')
+    quant_ids = fields.One2many(
+        comodel_name='stock.quant',
+        compute='_compute_quant_ids',
+        string="Current Quant",
+        compute_sudo=True,
+        help="Get current available quints"
+    )
+    quantity = fields.Float(
+        string="Quantity on Hand",
+        compute='_compute_quant_ids',
+        help="Show current available quints"
+    )
+    reserved_quantity = fields.Float(
+        string="Reserved quantity",
+        compute='_compute_quant_ids',
+        help="Show current reserved quints"
+    )
+
+    @api.depends('sale_order_line_id.product_id')
+    def _compute_quant_ids(self):
+        for record in self:
+            record.quant_ids = self.env['stock.quant']
+            quants = self.env['stock.quant'].search([('product_id', '=', record.sale_order_line_id.product_id.id),
+                                                     ('location_id.usage','=', 'internal')])
+            if quants:
+                for quant in quants:
+                    record.quant_ids |= quant
+                    record.quantity += quant.quantity
+                    record.reserved_quantity +=quant.reserved_quantity
 
     @api.onchange("partner_id", "include_quotations",
                   "include_commercial_partner")

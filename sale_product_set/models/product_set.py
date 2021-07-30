@@ -3,8 +3,10 @@
 # Copyright 2016-2018 Camptocamp SA
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
+import math
 from odoo.osv import expression
 from odoo import fields, models, api, tools, _
+from itertools import groupby
 
 from odoo.addons import decimal_precision as dp
 
@@ -220,7 +222,6 @@ class ProductSet(models.Model):
             if set.state in ['progress', 'freeze']:
                 set.state = 'draft'
 
-
     @api.model
     def name_search(self, name, args=None, operator='ilike', limit=100):
         args = args or []
@@ -235,12 +236,52 @@ class ProductSet(models.Model):
         product_set = self.search(domain + args, limit=limit)
         return product_set.name_get()
 
-
     def name_get(self):
         res = []
         for set in self:
             res.append((set.id, "[%s] %s" % (set.code, set.name)))
         return res
+
+    def get_count_product_set(self, moves=False, trust=False, force_used=False):
+        def get_qty(line):
+            qty = 0.0
+            if line._name == 'account.invoice.line':
+                qty = line.quantity
+            elif line._name == 'sale.order.line':
+                qty = line.product_uom_qty
+            elif line._name == 'stock.move.line':
+                qty = line.ordered_qty
+            return qty
+
+        psst = {}
+        for p_set, lines in groupby(moves, lambda l: l.product_set_id):
+            lines_copy = list(lines)
+            p_set = p_set.sudo()
+            if force_used and p_set != self:
+                continue
+            if trust:
+                trusted = trust.filtered(lambda r: r.product_set_id == p_set)
+                if trusted.quantity > 0:
+                    psst[p_set] = trusted.quantity
+                    continue
+            averages_psst_qty = []
+            if p_set and p_set.set_lines and not psst.get(p_set):
+                # calculate for one product
+                quaint_groups = p_set.set_lines.read_group([('product_set_id', '=', p_set.id)],
+                                                           ['quantity', 'product_id'], ['product_id'])
+                mapping = dict([(quant_group['product_id'][0], quant_group['quantity'])
+                                for quant_group in quaint_groups])
+                # _logger.info("MAPPING %s" % mapping)
+                for first_product_id, value in mapping.items():
+                    sum_arr = [get_qty(line) for line in lines_copy if
+                               line.product_id.id == first_product_id]
+
+                    picking_pset_qty = sum(sum_arr)
+                    pset_qty = value <= 0 and 1 or value
+                    # pset_qty = pset_qty <= 0 and 1 or pset_qty
+                    averages_psst_qty.append(picking_pset_qty / pset_qty)
+                psst[p_set] = math.ceil(sum(averages_psst_qty) / len(averages_psst_qty))
+        return psst
 
 
 class ProductSetLine(models.Model):

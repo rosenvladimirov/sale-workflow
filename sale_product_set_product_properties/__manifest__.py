@@ -2,7 +2,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 {
     'name': 'Product properties on product sets',
-    'version': '11.0.1.0.0',
+    'version': '11.0.3.0.0',
     'category': 'Product',
     'sequence': 5,
     'summary': 'Product properties on product sets',

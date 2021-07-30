@@ -44,6 +44,15 @@
                             </tree>
                         </field>
                     </page>
+                    <page name="quants" string="Stock On Hand">
+                        <group>
+                            <group>
+                                <field name="quantity"/>
+                                <field name="reserved_quantity"/>
+                            </group>
+                        </group>
+                        <field name="quant_ids" nolabel="1" context="{'search_default_internal_loc': 1, 'search_default_locationgroup':1}"/>
+                    </page>
                 </notebook>
                 <field name="sale_order_line_id" invisible="1"/>
                 <footer>

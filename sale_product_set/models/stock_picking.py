@@ -223,33 +223,16 @@ class Picking(models.Model):
         report_pages_sets = [[]]
         for picking in self:
             moves = picking.move_line_ids.sorted(lambda r: r.product_set_id.id, reverse=True)
-            _logger.info("MOVE %s" % [r.product_set_id for r in moves])
+            # _logger.info("MOVE %s" % [r.product_set_id for r in moves])
             if picking.has_sets:
                 pset = {}
-                for line in picking.move_lines:
-                    if line.sale_line_id and len(line.move_line_ids.ids) > 0:
-                        order_line = line.sale_line_id
-                        if order_line.product_set_id and not pset.get(order_line.product_set_id):
-                            pset[order_line.product_set_id] = order_line.pset_quantity
-                if not pset:
-                    for p_set, lines in groupby(moves, lambda l: l.product_set_id):
-                        lines_copy = list(lines)
-                        p_set = p_set.sudo()
-                        if p_set and p_set.set_lines and not pset.get(p_set):
-                            # calculate for one product
-                            # get first product
-                            # first_product_id = p_set.set_lines[0]
-                            for first_product_id in p_set.set_lines:
-                                # _logger.info("P-SET 1 %s" % lines_copy)
-                                sum_arr = [line.ordered_qty for line in lines_copy if line.product_id == first_product_id.product_id]
-                                picking_pset_qty = sum(sum_arr)
-                                pset_qty = first_product_id.quantity
-                                pset_qty = pset_qty <= 0 and 1 or pset_qty
-                                pset[p_set] = math.ceil(picking_pset_qty/pset_qty)
-                                _logger.info("P-SET %s(%s):%s=%s=%s" % (first_product_id.product_id.display_name, sum_arr, pset_qty, picking_pset_qty, pset[p_set]))
-                                if pset[p_set] > 0:
-                                    break
-                            #_logger.info("PSET %s:%s:%s:%s:%s:%s" % (p_set, pset[p_set], p_set.set_lines[0], picking_pset_qty/pset_qty, picking_pset_qty, pset_qty))
+                # for line in picking.move_lines:
+                #     if line.sale_line_id and len(line.move_line_ids.ids) > 0:
+                #         order_line = line.sale_line_id
+                #         if order_line.product_set_id and not pset.get(order_line.product_set_id):
+                #             pset[order_line.product_set_id] = order_line.pset_quantity
+                # if not pset:
+                pset = self.env['product.set'].get_count_product_set(moves)
 
                 for category, lines in groupby(moves, lambda l: l.product_set_id):
                     # Append category to current report page
@@ -260,7 +243,7 @@ class Picking(models.Model):
                         'pset': category and category or False,
                         'codes': False,
                     })
-                _logger.info("Category %s" % report_pages_sets)
+                # _logger.info("Category %s" % report_pages_sets)
                 return report_pages_sets
             else:
                 for category, lines in groupby(moves, lambda l: l.product_id):

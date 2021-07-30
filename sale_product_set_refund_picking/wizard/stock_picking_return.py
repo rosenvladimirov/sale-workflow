@@ -16,15 +16,21 @@ class ReturnPicking(models.TransientModel):
 
     def _prepare_move_default_values(self, return_line, new_picking):
         vals = super(ReturnPicking, self)._prepare_move_default_values(return_line, new_picking)
+
         if return_line.product_set_id:
             vals.update({
                 'product_set_id': return_line.product_set_id.id,
+                'to_refund': return_line.to_refund,
             })
+        vals.update({
+            'to_refund': return_line.to_refund,
+        })
+        # _logger.info("TO REFUND %s:%s" % (vals, return_line.to_refund))
         return vals
 
     @api.model
-    def default_get(self, fields):
-        res = super(ReturnPicking, self).default_get(fields)
+    def default_get(self, fields_list):
+        res = super(ReturnPicking, self).default_get(fields_list)
         if res.get('picking_id') and res.get('product_return_moves'):
             product_return_moves = []
             picking = self.env['stock.picking'].browse(res['picking_id'])
@@ -38,18 +44,36 @@ class ReturnPicking(models.TransientModel):
                     quantity_new[value['move_id']] = value['quantity']
                 move_lines = self.env['stock.move'].browse(list(res_move_id))
                 for move in move_lines:
+                    del_move_lines = self.env['stock.move.line']
+                    quantitys = {}
                     if move.state == 'cancel':
                         continue
                     if move.scrapped:
                         continue
-                    moves = move.move_line_ids.filtered(lambda m: m.state in ['partially_available', 'assigned', 'done'])
+                    current_move_lines = move.move_line_ids.filtered(lambda m: m.state in ['partially_available', 'assigned', 'done'])
                     quantity_save = quantity_new[move.id]
+                    for move_line in current_move_lines:
+                        returned_ids = picking.mapped('move_lines.returned_move_ids.move_line_ids').filtered(lambda r: r.lot_id == move_line.lot_id)
+                        returned_quantity = sum([x.qty_done for x in returned_ids])
+                        if move_line.qty_done == returned_quantity:
+                            del_move_lines = move_line
+                            continue
+                        quantitys[move_line] = move_line.qty_done - returned_quantity
+                        # for returned in returned_ids:
+                        #     _logger.info("RETURN %s-%s" % (returned, move_line))
+                        #     if move_line.product_id == returned.product_id and move_line.lot_id == returned.lot_id:
+                        #         if move_line.qty_done == returned.qty_done:
+                        #             del_move_lines |= move_line
+                        #             continue
+                        #         quantitys[move_line] = move_line.qty_done - returned.qty_done
+                    # _logger.info("DEL LINES %s-%s=%s" % (del_move_lines, current_move_lines, current_move_lines - del_move_lines))
+                    moves = current_move_lines - del_move_lines
                     for product_set, lines in groupby(moves.sorted(lambda r: r.product_set_id, reverse=True), lambda l: l.product_set_id):
                         lines_lot = []
                         for line in lines:
                             lines_lot.append(line)
                         for lot_id, line_lot in groupby(sorted(lines_lot, key=lambda k: k.lot_id, reverse=True), lambda r: r.lot_id):
-                            quantity = sum([r.qty_done for r in line_lot])
+                            quantity = sum([quantitys.get(r, 0.0) for r in line_lot])
                             quantity = float_round(quantity, precision_rounding=move.product_uom.rounding)
                             # _logger.info("QTY %s(%s)==>%s=%s" % (product_set, [r.qty_done for r in moves.filtered(lambda r: r.product_set_id == product_set)], quantity, quantity_save))
                             quantity_save -= quantity
@@ -59,8 +83,9 @@ class ReturnPicking(models.TransientModel):
                                                                 'product_set_id': product_set.id}))
                 if product_return_moves:
                     res['product_return_moves'] = product_return_moves
+                else:
+                    res['product_return_moves'] = False
         return res
-
 
     def _create_returns(self):
         # TODO sle: the unreserve of the next moves could be less brutal
@@ -87,7 +112,7 @@ class ReturnPicking(models.TransientModel):
                 return_line_move = []
                 for return_line in lines:
                     return_line_move.append(return_line)
-                _logger.info("LINES %s" % return_line_move)
+                _logger.info("LINES %s" % [x.to_refund for x in return_line_move])
                 if any([r.quantity != 0 for r in return_line_move]):
                     returned_lines += 1
                     vals = self._prepare_move_default_values(return_line_move[0], new_picking)
@@ -109,6 +134,7 @@ class ReturnPicking(models.TransientModel):
                             'date': fields.datetime.now(),
                             'product_set_id': return_line.product_set_id and return_line.product_set_id.id or False,
                             'move_id': move_id_id,
+                            # 'to_refund': return_line.to_refund,
                         })
                         move_line_ids.append((0, 0, stock_move_line._convert_to_write(stock_move_line._cache)))
                     r.write({'move_line_ids': move_line_ids})

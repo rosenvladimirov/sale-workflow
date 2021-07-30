@@ -127,8 +127,8 @@ class ProductSetAdd(models.TransientModel):
             return {'domain': {'report_sign': [('model', '=', record.model_type)]}}
 
     @api.model
-    def default_get(self, fields):
-        res = super(ProductSetAdd, self).default_get(fields)
+    def default_get(self, fields_list):
+        res = super(ProductSetAdd, self).default_get(fields_list)
         order = self.env['sale.order'].browse(self._context.get('default_order_id', False))
         res.update({'order_id': self._context.get('default_order_id', False),
                     #'invoice_ids': order and order.invoice_ids.ids or False,

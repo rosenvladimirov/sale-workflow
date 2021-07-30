@@ -11,7 +11,10 @@ _logger = logging.getLogger(__name__)
 class ProductSet(models.Model):
     _inherit = 'product.set'
 
-    pricelist_item_ids = fields.One2many('product.pricelist.item', 'product_set_id', string='Pricelist Items', compute_sudo=True)
+    pricelist_item_ids = fields.One2many('product.pricelist.item',
+                                         'product_set_id',
+                                         string='Pricelist Items',
+                                         domain=[('pricelist_id.active', '=', True)])
     has_pricelist = fields.Boolean(string="Has pricelist", compute="_compute_has_pricelist")
 
     @api.multi

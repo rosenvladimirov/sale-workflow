@@ -16,9 +16,19 @@ class ProductSet(models.Model):
     product_properties_ids = fields.One2many("product.properties", "product_set_id", string='Product sets properties')
     has_product_properties = fields.Boolean(compute="_compute_has_product_properties", string="Sets Product properties")
 
+    product_prop_static_id = fields.Many2one("product.properties.static", 'Static Product properties')
+
     categ_ids = fields.Many2many('product.properties.category', relation="product_set_prop", string='Global Category properties')
 
     massedit = fields.Boolean()
+
+    count_static_properties = fields.Integer("Count static properties", compute="_compute_count_static_properties")
+
+    @api.multi
+    def _compute_count_static_properties(self):
+        for record in self:
+            record.count_static_properties = len(self.env['product.properties.static'].search(
+                [('object_id', '=', 'product.set,%s' % record.id)]).ids)
 
     @api.onchange('product_prop_static_id')
     def _onchange_product_prop_static_id(self):
@@ -131,7 +141,14 @@ class ProductSet(models.Model):
 
     @api.model
     def create(self, vals):
+        static_ids = self.env['product.properties.static'].static_property_fields()
+        if 'product_prop_static_id' not in vals and any([x in vals for x in static_ids]):
+            vals = self.env['product.properties.static'].static_property_data(self, vals)
+
         res = super(ProductSet, self).create(vals)
+        if res.product_prop_static_id:
+            res.product_prop_static_id.write({'object_id': "%s,%d" % ("%s" % res._name, res.id)})
+
         if "product_properties_ids" not in vals:
             category = self.env['product.properties.category'].search([('applicability', '=', 'set')])
             for prod in res.with_context(block=True):
@@ -144,14 +161,23 @@ class ProductSet(models.Model):
 
     @api.multi
     def write(self, vals):
-        if vals.get('massedit') and vals.get('categ_ids'):
-            category = self.env['product.properties.category'].search([('id', 'in', [x[1] for x in vals.get('categ_ids')])])
-            for prod in self:
+        for record in self:
+            static_ids = self.env['product.properties.static'].static_property_fields()
+
+            if vals.get('massedit') and vals.get('categ_ids'):
+                category = self.env['product.properties.category'].search(
+                    [('id', 'in', [x[1] for x in vals.get('categ_ids')])])
                 ret = []
+
                 for categ in category:
-                    ret += prod._get_default_product_properties_ids(categ.lines_ids, categ_id=categ, product=prod)
+                    ret += record._get_default_product_properties_ids(categ.lines_ids, categ_id=categ, product=record)
                 if ret:
                     vals['product_properties_ids'] = ret
+
+            if 'product_prop_static_id' not in vals \
+                    and not record.product_prop_static_id \
+                    and any([x in vals for x in static_ids]):
+                vals = self.env['product.properties.static'].static_property_data(record, vals)
         return super(ProductSet, self).write(vals)
 
     @api.multi
@@ -161,3 +187,35 @@ class ProductSet(models.Model):
             for line in record.product_properties_ids:
                 line.unlink()
         return super(ProductSet, self).unlink()
+
+    @api.multi
+    def auto_correct_static(self):
+        for record in self:
+            # check for integrated
+            static_properties = self.env['product.properties.static'].search(
+                [('object_id', '=', 'product.set,%s' % record.id)])
+            ingnored = self.env['product.properties.static'].ignore_fields()
+            static_properties_id = static_properties and static_properties[0] or False
+            maximal = 0
+            for line in static_properties:
+                current = 0
+                for field in line._fields:
+                    if field not in ingnored and getattr(line, field):
+                        # _logger.info("FIELD %s/%s/%s==%s->(%s)" % (
+                        # field, field not in ingnored and getattr(line, field), current, max(maximal, current),
+                        # getattr(line, field)))
+                        if current >= max(maximal, current):
+                            maximal = max(maximal, current)
+                            static_properties_id = line
+                        current += 1
+            # _logger.info("STATIC ID %s" % static_properties_id)
+            if static_properties_id:
+                record.product_prop_static_id = static_properties_id
+
+    @api.multi
+    def view_static_properties(self):
+        action = self.env.ref('product_properties.product_properties_static_action').read()[0]
+        action.update({
+            'domain': [('object_id', 'in', ['product.set,%s' % x.id for x in self])]
+        })
+        return action

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="sale_order_stock_picking_form_view" model="ir.ui.view">
+        <field name="name">sale.order.stock.picking.form.view</field>
+        <field name="model">sale.order.stock.picking</field>
+        <field name="arch" type="xml">
+          <form string="Add product to sale order">
+              <group>
+                  <group>
+<!--                    <field name="sale_order_ids" invisible="1"/>-->
+                    <field name="invoicing" />
+                    <field name="picking_validate"/>
+                  </group>
+                  <field name="line_ids">
+                      <tree editable="bottom" string="Products">
+                          <field name="product_id"/>
+                          <field name="product_uom_qty"/>
+                          <field name="product_uom"/>
+                          <field name="wizard_id" invisible="1"/>
+                      </tree>
+                  </field>
+              </group>
+              <footer>
+                  <button name="create_pickings" string="Add products"
+                          type="object" class="oe_highlight"/>
+                  <button special="cancel" string="Cancel" class="oe_link"/>
+              </footer>
+          </form>
+        </field>
+    </record>
+
+    <record id="act_sale_order_stock_picking" model="ir.actions.act_window">
+        <field name="name">Add product to sale order</field>
+        <field name="res_model">sale.order.stock.picking</field>
+        <field name="view_type">form</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="sale_order_stock_picking_form_view"/>
+        <field name="target">new</field>
+    </record>
+
+    <act_window name="Add product to sale order"
+        res_model="sale.order.stock.picking"
+        src_model="sale.order"
+        view_mode="form"
+        target="new"
+        view_type="form"
+        key2="client_action_multi"
+        id="act_sale_order_stock_picking"
+        view_id="sale_order_stock_picking_form_view"/>
+
+</odoo>

@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 11.0+e-20191023\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2019-12-08 21:20+0000\n"
-"PO-Revision-Date: 2019-12-08 21:20+0000\n"
+"POT-Creation-Date: 2021-04-21 13:59+0000\n"
+"PO-Revision-Date: 2021-04-21 13:59+0000\n"
 "Last-Translator: <>\n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -21,6 +21,18 @@ msgid "<strong>Subtotal: </strong>"
 msgstr "<strong>Обща стойност: </strong>"
 
 #. module: sale_product_set_product_properties
+#: model:ir.model.fields,field_description:sale_product_set_product_properties.field_product_properties_static_sets_line
+#: model:ir.model.fields,field_description:sale_product_set_product_properties.field_stock_picking_print_sets_line
+msgid "Add product set"
+msgstr "Add product set"
+
+#. module: sale_product_set_product_properties
+#: model:ir.model.fields,help:sale_product_set_product_properties.field_product_properties_static_sets_line
+#: model:ir.model.fields,help:sale_product_set_product_properties.field_stock_picking_print_sets_line
+msgid "Add product set to expand on printing"
+msgstr "Add product set to expand on printing"
+
+#. module: sale_product_set_product_properties
 #: model:ir.ui.view,arch_db:sale_product_set_product_properties.report_saleorder_set_html
 msgid "Amount"
 msgstr "Сума"
@@ -31,6 +43,12 @@ msgid "Category Product properties"
 msgstr "Category Product properties"
 
 #. module: sale_product_set_product_properties
+#: model:ir.model.fields,field_description:sale_product_set_product_properties.field_product_set_count_static_properties
+msgid "Count static properties"
+msgstr "Count static properties"
+
+#. module: sale_product_set_product_properties
+#: model:ir.model.fields,field_description:sale_product_set_product_properties.field_stock_move_line_name
 #: model:ir.ui.view,arch_db:sale_product_set_product_properties.report_saleorder_set_html
 msgid "Description"
 msgstr "Описание"
@@ -54,6 +72,16 @@ msgstr "Фактура"
 #: model:ir.model.fields,field_description:sale_product_set_product_properties.field_product_set_massedit
 msgid "Massedit"
 msgstr "Massedit"
+
+#. module: sale_product_set_product_properties
+#: model:ir.model,name:sale_product_set_product_properties.model_stock_move_line
+msgid "Packing Operation"
+msgstr "Операция за опаковане"
+
+#. module: sale_product_set_product_properties
+#: model:ir.ui.view,arch_db:sale_product_set_product_properties.view_picking_print_set_form
+msgid "Print expanded product set"
+msgstr "Print expanded product set"
 
 #. module: sale_product_set_product_properties
 #: model:ir.ui.view,arch_db:sale_product_set_product_properties.view_order_form
@@ -84,6 +112,11 @@ msgstr "Комплекти"
 #: model:ir.model.fields,field_description:sale_product_set_product_properties.field_product_set_product_properties_ids
 msgid "Product sets properties"
 msgstr "Свойства на комплекта"
+
+#. module: sale_product_set_product_properties
+#: model:ir.model,name:sale_product_set_product_properties.model_product_properties_static
+msgid "Product static properties"
+msgstr "Product static properties"
 
 #. module: sale_product_set_product_properties
 #: model:ir.model.fields,field_description:sale_product_set_product_properties.field_sale_order_products_set_properties
@@ -124,6 +157,11 @@ msgstr "The Properties types"
 #: model:ir.ui.view,arch_db:sale_product_set_product_properties.report_saleorder_set_html
 msgid "Total Price"
 msgstr "Обща цена"
+
+#. module: sale_product_set_product_properties
+#: model:ir.model,name:sale_product_set_product_properties.model_stock_picking
+msgid "Transfer"
+msgstr "Трансфер"
 
 #. module: sale_product_set_product_properties
 #: model:ir.ui.view,arch_db:sale_product_set_product_properties.report_saleorder_set_html

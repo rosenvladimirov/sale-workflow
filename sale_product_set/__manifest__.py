@@ -1,4 +1,6 @@
+# Copyright 2020 BioPrint Ltd.
 # Copyright 2019 dXFactory Ltd.
+# Copyright 2019 Rosen Vladimirov 
 # Copyright 2015 Anybox
 # Copyright 2018 Camptocamp
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
@@ -11,7 +13,7 @@
               'dXFactory Ltd., '
               'Anybox, '
               'Odoo Community Association (OCA)',
-    'version': '11.0.4.1.0',
+    'version': '11.0.5.0.0',
     'website': 'https://github.com/rosenvladimirov/sale-workflow',
     'summary': "Sale product set",
     'depends': [
@@ -22,6 +24,7 @@
         'stock',
         #'product_pricelist_extend', moved in sale_product_set_pricelist_extend
         'report_theming_properties',
+        'sale_order_digitized_signature',
     ],
     'data': [
         'data/product_set_data.xml',

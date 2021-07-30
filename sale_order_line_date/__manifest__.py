@@ -8,7 +8,7 @@
 
 {
     "name": "Sale Order Line Date",
-    "version": "11.0.1.0.0",
+    "version": "11.0.2.0.0",
     "author": "Rosen Vladimirov,"
               "OdooMRP team,"
               "AvanzOSC,"
@@ -20,8 +20,10 @@
     "depends": [
         "sale_order_dates",
         "datetime_formatter",
+        "sale_order_variant_mgmt",
     ],
     "data": [
+        "security/ir.model.access.csv",
         "views/sale_order_view.xml",
         'views/report_sale_templates.xml',
     ],

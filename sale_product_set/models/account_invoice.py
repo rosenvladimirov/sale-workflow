@@ -2,8 +2,11 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from itertools import groupby
+from statistics import mean
+
 from odoo import api, fields, models, _
 from odoo.addons import decimal_precision as dp
+import math
 
 import logging
 _logger = logging.getLogger(__name__)
@@ -15,11 +18,25 @@ class AccountInvoice(models.Model):
     sets_line = fields.One2many('account.invoice.sets', 'invoice_id', string='Invoice Sets Lines', states={'cancel': [('readonly', True)], 'done': [('readonly', True)]}, copy=True, auto_join=True)
     has_sets = fields.Boolean(string="Has sets", compute="_compute_has_sets")
     print_sets = fields.Boolean("Ungroup by sets")
+    sets_lines = fields.One2many('product.set', compute="_compute_sets_lines", string='Invoice Sets Lines')
 
     @api.multi
     def _compute_has_sets(self):
         for record in self:
-            record.has_sets = [x.id for x in record.sets_line]
+            record.has_sets = [x.id for x in record.invoice_line_ids if x.product_set_id != False]
+
+    @api.multi
+    def _compute_sets_lines(self):
+        for record in self:
+            record.sets_lines = False
+            sets_lines = False
+            for line in record.invoice_line_ids:
+                if not sets_lines:
+                    sets_lines = line.product_set_id
+                else:
+                    sets_lines |= line.product_set_id
+            if sets_lines:
+                record.sets_lines = sets_lines
 
     @api.multi
     def is_order_lines_sets_layouted(self):
@@ -32,13 +49,28 @@ class AccountInvoice(models.Model):
         report_pages_sets = [[]]
         for inv in self:
             if inv.has_sets:
-                for category, lines in groupby(inv.invoice_line_ids.sorted(lambda r: r.product_set_id.id, reverse=True), lambda l: l.product_set_id):
+                moves = inv.invoice_line_ids.sorted(lambda r: r.product_set_id.id, reverse=True)
+                pset = self.env['product.set'].get_count_product_set(moves, trust=inv.sets_line)
+                # _logger.info("PSET %s" % pset)
+                for category, lines in groupby(moves, lambda l: l.product_set_id):
+                    discount = 0.0
+                    split_sets = False
+                    qty = pset.get(category) and pset[category] or 1.0
+                    unit_price = sum([x.price_subtotal for x in inv.invoice_line_ids.sorted(lambda r: r.product_set_id.id, reverse=True) if x.product_set_id == category])/qty
+                    for_discount = [x.discount for x in inv.invoice_line_ids.sorted(lambda r: r.product_set_id.id, reverse=True) if x.product_set_id == category and x.price_unit > 0.0]
+                    if for_discount:
+                        discount = mean(for_discount)
+                    # _logger.info("PSET %s=%s*%s:%s" % (category, qty, unit_price, discount))
+                    # for pset_line in self.sets_line:
+                    #     if pset_line.product_set_id == category:
+                    #         pset_line.price_total = unit_price
+                    #         pset_line.quantity = qty
                     # If last added category induced a pagebreak, this one will be on a new page
                     if report_pages_sets[-1] and report_pages_sets[-1][-1]['pagebreak']:
                         report_pages_sets.append([])
-                    qty = sum(x.quantity for x in inv.sets_line if x.product_set_id.id == category.id)
-                    unit_price = qty > 0.0 and category.subtotal/qty or category.subtotal
-                    split_sets = False
+                    # if not pset:
+                    #     qty = sum(x.quantity for x in inv.sets_line if x.product_set_id.id == category.id)
+                    #     unit_price = qty > 0.0 and category.subtotal/qty or category.subtotal
                     for sale in self.sets_line.filtered(lambda r: r.product_set_id == category).mapped('sale_order_ids'):
                         split_sets = sale.sets_line.filtered(lambda r: r.product_set_id == category)
                         if split_sets:
@@ -50,15 +82,16 @@ class AccountInvoice(models.Model):
                     # Append category to current report page
                     report_pages_sets[-1].append({
                         'name': category and category.display_name or _('Uncategorized'),
-                        'quantity': qty,
+                        'quantity': category and pset.get(category) and pset[category] or qty or False,
                         'price_unit': unit_price,
+                        'discount': discount,
                         'subtotal': category and category.subtotal,
                         'pagebreak': category and category.pagebreak,
                         'lines': list(lines),
                         'pset': category,
                         'split_sets': split_sets,
                     })
-                    #_logger.info("Category %s" % report_pages_sets)
+                    # _logger.info("Category %s" % report_pages_sets)
                 return report_pages_sets
             else:
                 for category, lines in groupby(inv.invoice_line_ids, lambda l: l.layout_category_id):
@@ -103,6 +136,16 @@ class AccountInvoiceLine(models.Model):
                     else:
                         invoice.sets_line.create({'invoice_id': invoice.id, 'product_set_id': line.product_set_id.id, 'sale_order_ids': [(6, False, [order.id])], 'quantity': line.quantity, 'amount_total': line.amount_total})
         super(AccountInvoiceLine, self)._set_additional_fields(invoice)
+
+    # @api.multi
+    # def write(self, vals):
+    #     res = super(AccountInvoiceLine, self).write(vals)
+    #     if vals.get('product_set_id'):
+    #         moves = res.invoice_id.invoice_line_ids.sorted(lambda r: r.product_set_id.id, reverse=True)
+    #         pset = self.env['product.set'].get_count_product_set(moves)
+    #         for line in pset.items():
+    #             res.invoice_id.sets_line =
+    #     return res
 
 
 class AccountInvoiceSets(models.Model):

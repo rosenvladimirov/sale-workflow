@@ -13,6 +13,8 @@
     'depends': [
         'stock',
         'sale_product_set',
+        'stock_account',
+        'stock_picking_show_return',
     ],
     'data': [
         'wizard/stock_picking_return_views.xml',

@@ -1,4 +1,8 @@
-from odoo import models
+# -*- coding: utf-8 -*-
+# Part of Odoo. See LICENSE file for full copyright and licensing details.
+
+from odoo import api, fields, models, tools, _
+from odoo.exceptions import Warning as UserWarning, UserError
 
 
 class StockMove(models.Model):
@@ -8,7 +12,10 @@ class StockMove(models.Model):
                                   location_id, lot_id=None,
                                   package_id=None, owner_id=None,
                                   strict=True):
-        if self.sale_line_id.lot_id:
+        if self.sale_line_id.lot_id and lot_id and lot_id != self.sale_line_id.lot_id:
+            raise UserWarning("Lot %s is already listed in the Sales Order, but you are trying to replace it.\n"
+                              "If necessary, please replace this in the order %s..." % (self.sale_line_id.lot_id.name, lot_id.name))
+        if not lot_id and self.sale_line_id.lot_id:
             lot_id = self.sale_line_id.lot_id
         return super()._update_reserved_quantity(
             need, available_quantity, location_id, lot_id=lot_id,

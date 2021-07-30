@@ -4,10 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 11.0+e-20190711\n"
+"Project-Id-Version: Odoo Server 11.0+e-20191023\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2019-10-12 18:35+0000\n"
-"PO-Revision-Date: 2019-10-12 18:35+0000\n"
+"POT-Creation-Date: 2021-04-21 14:03+0000\n"
+"PO-Revision-Date: 2021-04-21 14:03+0000\n"
 "Last-Translator: <>\n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -16,10 +16,30 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: sale_product_set_pricelist_direct_print
+#: model:ir.ui.view,arch_db:sale_product_set_pricelist_direct_print.report_product_set_pricelist_document
+msgid "&amp;bull;"
+msgstr "&amp;bull;"
+
+#. module: sale_product_set_pricelist_direct_print
+#: model:ir.ui.view,arch_db:sale_product_set_pricelist_direct_print.report_product_set_pricelist_document
+msgid "<span>&amp;bull;</span>"
+msgstr "<span>&amp;bull;</span>"
+
+#. module: sale_product_set_pricelist_direct_print
+#: model:ir.model.fields,field_description:sale_product_set_pricelist_direct_print.field_product_pricelist_print_line_product_set_id
+msgid "Product Set"
+msgstr "ΣΕΤ Προϊόντων"
+
+#. module: sale_product_set_pricelist_direct_print
+#: model:ir.model,name:sale_product_set_pricelist_direct_print.model_product_pricelist_print_line
+msgid "Product pricelist print line"
+msgstr "Product pricelist print line"
+
+#. module: sale_product_set_pricelist_direct_print
 #: model:ir.model.fields,field_description:sale_product_set_pricelist_direct_print.field_product_pricelist_print_product_set_ids
 #: model:ir.ui.view,arch_db:sale_product_set_pricelist_direct_print.view_product_pricelist_print
 msgid "Product sets"
-msgstr "Product sets"
+msgstr "ΣΕΤ Προϊόντων"
 
 #. module: sale_product_set_pricelist_direct_print
 #: model:ir.model.fields,field_description:sale_product_set_pricelist_direct_print.field_product_pricelist_print_show_set_detals
@@ -32,7 +52,7 @@ msgid "Show set details"
 msgstr "Show set details"
 
 #. module: sale_product_set_pricelist_direct_print
-#: code:addons/sale_product_set_pricelist_direct_print/wizards/product_pricelist_print.py:114
+#: code:addons/sale_product_set_pricelist_direct_print/wizards/product_pricelist_print.py:145
 #, python-format
 msgid "Uncategorized"
 msgstr "Uncategorized"

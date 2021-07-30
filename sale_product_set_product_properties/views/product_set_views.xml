@@ -8,7 +8,18 @@
             <field name="arch" type="xml">
                 <xpath expr="//notebook" position="inside">
                     <page string="Product Sets Properties" name="properties">
-                        <group colspan="4">
+                        <group name="system">
+                            <div groups="base.group_no_one">
+                                <field name="count_static_properties" groups="base.group_no_one" class="oe_inline"/>
+                                <button name="auto_correct_static" type="object" icon="fa-handshake-o" groups="base.group_no_one"/>
+                                <button name="view_static_properties" type="object" icon="fa-bars" groups="base.group_no_one"/>
+                            </div>
+                        </group>
+                        <field name="has_product_properties" invisible="1"/>
+                        <group name="stat_properties" invisible="0">
+                            <field name="product_prop_static_id" invisible="0" nolabel="1"/>
+                        </group>
+                        <group name="dyn_properties" colspan="4">
                             <label for="categ_ids" string="Properties Category" col="1"/>
                             <field name="categ_ids" nolabel="1" widget="many2many_tags" col="3" options="{'no_create_edit': True}" domain="[('applicability', '=', 'set')]"/>
                         </group>

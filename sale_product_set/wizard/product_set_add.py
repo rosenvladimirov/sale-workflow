@@ -104,6 +104,7 @@ class ProductSetAdd(models.TransientModel):
         so_id = self._context['active_id']
         if self._context.get('order_id', False):
             so_id = self._context['order_id']
+        # _logger.info("SO %s" % so_id)
         if not so_id:
             return
         order_obj = self.env['sale.order'].sudo()
@@ -114,6 +115,7 @@ class ProductSetAdd(models.TransientModel):
         sale_order_line = self.env['sale.order.line'].sudo()
         set_lines = self.env['sale.order.sets'].sudo()
         for set in self.product_set_id:
+            # _logger.info("SALE ODRER AND SETS %s:%s" % (set, so))
             amount_untaxed = set.amount_untaxed
             set_old = set_lines.search(
                 [('order_id', '=', so_id), ('product_set_id', '=', set.id), ('split_sets', '=', self.split_sets)])
@@ -147,6 +149,7 @@ class ProductSetAdd(models.TransientModel):
                                                                               split_sets=self.split_sets))
 
                 else:
+                    #_logger.info("Sale line %s:%s*%s" % (set_line.product_id, set_line.quantity, self.quantity))
                     line = sale_order_line.with_context(dict(self._context, block_pset=True)).create(order_obj.prepare_sale_order_line_set_data(so_id, set, set_line, self.quantity, set_old.id, max_sequence=max_sequence, split_sets=self.split_sets))
                 price = line.price_unit * (1 - (line.discount or 0.0) / 100.0)
                 amount_untaxed += \

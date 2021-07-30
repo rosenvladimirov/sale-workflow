@@ -12,6 +12,7 @@
     'depends': [
         'sale_product_set',
         'product_pricelist_extend',
+        'product_pricelist_template',
     ],
     'data': [
         'views/product_pricelist_views.xml',

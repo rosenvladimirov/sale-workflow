@@ -4,16 +4,36 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 11.0+e-20190711\n"
+"Project-Id-Version: Odoo Server 11.0+e-20191023\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2019-10-12 18:35+0000\n"
-"PO-Revision-Date: 2019-10-12 18:35+0000\n"
+"POT-Creation-Date: 2021-04-21 14:03+0000\n"
+"PO-Revision-Date: 2021-04-21 14:03+0000\n"
 "Last-Translator: <>\n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
+
+#. module: sale_product_set_pricelist_direct_print
+#: model:ir.ui.view,arch_db:sale_product_set_pricelist_direct_print.report_product_set_pricelist_document
+msgid "&amp;bull;"
+msgstr ""
+
+#. module: sale_product_set_pricelist_direct_print
+#: model:ir.ui.view,arch_db:sale_product_set_pricelist_direct_print.report_product_set_pricelist_document
+msgid "<span>&amp;bull;</span>"
+msgstr ""
+
+#. module: sale_product_set_pricelist_direct_print
+#: model:ir.model.fields,field_description:sale_product_set_pricelist_direct_print.field_product_pricelist_print_line_product_set_id
+msgid "Product Set"
+msgstr ""
+
+#. module: sale_product_set_pricelist_direct_print
+#: model:ir.model,name:sale_product_set_pricelist_direct_print.model_product_pricelist_print_line
+msgid "Product pricelist print line"
+msgstr ""
 
 #. module: sale_product_set_pricelist_direct_print
 #: model:ir.model.fields,field_description:sale_product_set_pricelist_direct_print.field_product_pricelist_print_product_set_ids
@@ -32,7 +52,7 @@ msgid "Show set details"
 msgstr ""
 
 #. module: sale_product_set_pricelist_direct_print
-#: code:addons/sale_product_set_pricelist_direct_print/wizards/product_pricelist_print.py:114
+#: code:addons/sale_product_set_pricelist_direct_print/wizards/product_pricelist_print.py:145
 #, python-format
 msgid "Uncategorized"
 msgstr ""

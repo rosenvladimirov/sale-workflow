@@ -9,7 +9,7 @@ class SaleOrder(models.Model):
 
     @api.model
     def create(self, vals):
-        if not vals.get("requested_date_ids") and vals["date_order"]:
+        if not vals.get("requested_date_ids") and vals["date_order"] and vals.get("order_line"):
             for line in vals["order_line"]:
                 line.update({'requested_date_ids': [(0, False, {"requested_date": vals["date_order"],
                                                       "note": _("Automatic create date"),

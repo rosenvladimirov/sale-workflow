@@ -3,34 +3,50 @@
 
     <template id="assets_frontend" inherit_id="website.assets_frontend" name="Sets assets frontend">
         <xpath expr="." position="inside">
+<!--            <link type="text/css" rel='stylesheet' href='/sale_product_set_website_sale/static/src/lib/select2/css/select2.min.css'/>-->
+<!--            <link type="text/css" rel='stylesheet' href='/sale_product_set_website_sale/static/src/lib/select2-bootstrap-theme/select2-bootstrap.min.css'/>-->
+<!--            <script type="text/javascript" src="/sale_product_set_website_sale/static/src/lib/select2/js/select2.full.min.js"></script>-->
+            <link type="text/less" rel="stylesheet" href="/sale_product_set_website_sale/static/src/lib/select2/css/select2-bootstrap.less"/>
             <link type="text/less" rel='stylesheet' href='/sale_product_set_website_sale/static/src/less/website_sale_set.less'/>
             <script type="text/javascript" src="/sale_product_set_website_sale/static/src/js/website_sale_set.js"></script>
+        </xpath>
+    </template>
+
+    <template id="header" inherit_id="website.layout" active="False" customize_show="True" name="Header Shop My Cart Link for sets" priority="30">
+        <xpath expr="//header//ul[@id='top_menu']/li" position="before">
+            <t t-set="website_sale_order" t-value="website.sale_get_order_b2b(force_partner=True)" />
+            <li id="my_cart" t-att-class="'' if website_sale_order and website_sale_order.cart_quantity else 'hidden'">
+                <a href="/shop/cart">
+                    <i class="fa fa-shopping-cart"></i>
+                    My Cart <sup t-attf-class="my_cart_quantity label label-primary" t-esc="website_sale_order and website_sale_order.cart_quantity or ''" />
+                </a>
+            </li>
         </xpath>
     </template>
 
     <template id="add_to_set" inherit_id="website_sale.products_item" active="True" customize_show="True" name="Product Sets" priority="30">
         <xpath expr="//div[@id='btn_group']" position="inside">
             <t t-set="in_set" t-value="product.product_variant_ids &amp; request.env['product.set'].current_set_products().mapped('set_lines').mapped('product_id')"/>
-            <a class="btn btn-default btn-xs o_add_prodset" t-att-disabled='in_set or None' title="Add to Sets" t-att-data-product-product-id="product.product_variant_ids[0].id" data-action="o_prodset"><span class="fa fa-car"></span></a>
+            <a class="btn btn-default btn-xs o_add_prodset" t-att-disabled='in_set or None' title="Add to Sets" t-att-data-product-product-id="product.product_variant_ids[0].id" data-action="o_prodset"><span class="fa fa-bars"></span></a>
         </xpath>
     </template>
 
     <template id="product_add_to_set" name='Add to set in product page' inherit_id="website_sale.product" priority="20">
         <xpath expr="//a[@id='add_to_cart']" position="after">
-            <t t-if="product.env.ref('sale_product_set_website_sale.add_to_set').active">
+            <t t-if="not user_id._is_public() and product.env.ref('sale_product_set_website_sale.add_to_set').active">
                 <t t-set="in_set" t-value="product.product_variant_ids &amp; request.env['product.set'].current_set_products().mapped('set_lines').mapped('product_id')"/>
-                <a class="btn btn-default btn-lg mt8 o_add_prodset_dyn" t-att-disabled='in_set or None' title="Add to Set" t-att-data-product-product-id="product.product_variant_ids[0].id" data-action="o_prodset"><span class="fa fa-car"></span></a>
+                <a class="btn btn-default btn-lg mt8 o_add_prodset_dyn" t-att-disabled='in_set or None' title="Add to Set" t-att-data-product-product-id="product.product_variant_ids[0].id" data-action="o_prodset"><span class="fa fa-bars"></span></a>
             </t>
         </xpath>
     </template>
 
-    <template id="header" inherit_id="website.layout" name="Header Shop Product Set Link">
-        <xpath expr="//header//ul[@id='top_menu']/li[@id='my_cart']" position="after">
-            <t t-if="request.env.ref('sale_product_set_website_sale.add_to_set').active">
+    <template id="header" inherit_id="website_sale.header" name="Header Shop Product Set Link" active="True" customize_show="True">
+        <xpath expr="//li[@id='my_cart']" position="after">
+            <t t-if="not user_id._is_public() and request.env.ref('sale_product_set_website_sale.add_to_set').active">
                 <t t-set='setcount' t-value="request.env['product.set'].product_set_count()"/>
                 <li id="my_sets" t-att-style="not setcount and 'display:none;'">
                     <a id="show_sets" href="/shop/sets">
-                        <i class="fa fa-car"></i>
+                        <i class="fa fa-bars"></i>
                         Product set <sup t-attf-class="my_set_quantity o_animate_blink label label-primary"><t t-esc='setcount'/></sup>
                     </a>
                 </li>
@@ -38,20 +54,23 @@
         </xpath>
     </template>
 
-    <!--
-    <template id="search" name="Search Box for Product set">
-        <form t-att-action="keep('/shop'+ ('/category/'+slug(category)) if category else None, search=0)" method="get" t-att-class="search_class">
-            <t t-if="attrib_values">
-                <t t-foreach="attrib_values" t-as="a">
-                    <input type="hidden" name="attrib" t-att-value="'%s-%s' % (a[0], a[1])" />
-                </t>
+    <template id="pager" name="Sets Pager">
+        <ul t-if="pager['page_count'] > 1" t-attf-class="#{ classname or '' } pagination" t-att-style="style or None">
+            <li t-att-class=" 'disabled' if pager['page']['num'] == 1 else None ">
+                <a class="o_pager_previous" t-att-href="pager['page_previous']['url'] if pager['page']['num'] != 1 else None">Prev</a>
+            </li>
+            <t t-foreach="pager['pages']" t-as="page">
+                <li t-att-class=" 'active' if page['num'] == pager['page']['num'] else None "> <a class="o_pager_value" t-att-href="page['url']" t-raw="page['num']"></a></li>
             </t>
-            <t t-call="website.website_search_box" />
-        </form>
+            <li t-att-class=" 'disabled' if pager['page']['num'] == pager['page_count'] else None ">
+                <a class="o_pager_next" t-att-href="pager['page_next']['url'] if pager['page']['num'] != pager['page_count'] else None">Next</a>
+            </li>
+        </ul>
     </template>
-    -->
+
     <template id="website_prodset_search_box" name="Website Product set Searchbox">
-        <form t-att-action="keep('/shop/sets', search=0)" method="get" t-att-class="prodset_search_class">
+<!--        <form t-att-action="keep('/shop/sets', search=0)" method="get" t-att-class="prodset_search_class">-->
+        <form action="#" method="get" t-att-class="prodset_search_class">
             <div class="input-group">
                 <div class="oe_protset_search">
                     <input type="text" name="search" class="search-query form-control oe_search_box" placeholder="Search..." t-att-value="search" />
@@ -63,156 +82,1263 @@
         </form>
     </template>
 
-    <template id="product_set" name="Product Set Page">
-        <t t-call="website.layout">
-            <t t-set="additional_title">Shop By Product Set</t>
-            <div id="wrap" class="js_sale">
-                <div class="oe_structure"/>
-                <div class="container oe_website_sale">
-                    <div class="products_pager">
-                        <div class="row" style="width: 100%;">
-                            <t t-call="sale_product_set_website_sale.website_prodset_search_box">
-                                <t t-set="prodset_search_class" t-value="'pagination form-inline o_prodset_search'"/>
+    <template id="products_item" name="Products item in Sets">
+        <div class="row" t-if="product_id.website_published or set">
+            <div class="col-md-9 col-sm-12 thumbnail" style="background-color: transparent; border: 0;">
+                <div class="col-sm-12 col-md-2">
+                    <a t-att-href="'/shop/product/%s' % slug(product_id.product_tmpl_id)">
+                        <img t-attf-src="/web/image/product.product/#{product_id.id}/image/100x100" class="img img-responsive" style="margin:auto;"/>
+                    </a>
+                </div>
+                <div class='col-sm-12 col-md-8'>
+                    <div class="row">
+                        <div class="col-md-12 col-sm-12 form-group text">
+                            <t t-if="product_id.product_tmpl_id.product_variant_count > 1">
+                                <strong><t t-esc="product_id.product_tmpl_id.with_context(display_default_code=True).display_name" /></strong>
+                                <small class='hidden-xs'><p t-field="product_id.description_sale" class="text-muted"/></small>
+                                <input class="js_set_product_template" t-att-data-row-id="'%s-%s' % (prefix, data_row_id)" t-att-data-template-id="product_id.product_tmpl_id.id" name="product_current_id" t-att-value="product_id.id" type="hidden"/>
                             </t>
-                            <!--
-                            <t t-call="sale_product_set_website_sale.search">
-                                <t t-set="search_class" t-value="'pagination form-inline o_sale_product_set_search'"/>
+                            <t t-else="">
+                                <strong><a t-att-href="'/shop/product/%s' % slug(product_id.product_tmpl_id)"><t t-esc="product_id.with_context(display_default_code=True).display_name" /></a></strong>
+                                <small class='hidden-xs'><p t-field="product_id.description_sale" class="text-muted"/></small>
                             </t>
-                            -->
-                            <t t-call="website.pager" />
                         </div>
                     </div>
-
-                    <section class="container prodset-section">
-                        <style>
-                            .modal-backdrop {
-                                z-index: -1;
-                            }
-                        </style>
-                        <h3>My Sets</h3>
-                        <div class="checkbox">
-                            <label class='text-muted'><input type="checkbox" id='b2b_set' value="1" t-att-checked="'checked'" />Add product to my cart but keep it in my product sets</label>
+                    <div t-if="product_id.tracking != 'none'" class="row">
+                        <div class="col-md-12 col-sm-12 form-group text">
+                            <input class="js_product_lot" t-att-data-row-id="'%s-%s' % (prefix, data_row_id)" t-att-data-lot-product-id="product_id.id" name="lot_current_id" t-att-value="lot and lot.id or ''" type="hidden" style="height: 32px;"/>
                         </div>
-                        <div class="panel-group" id="accordion">
-                            <t t-foreach="product_sets" t-as="pset">
-                               <div class="panel panel-default">
-                                    <div class="panel-heading">
-                                      <!-- <div class="oe_product oe_list" style="border-bottom:0;"> -->
-                                      <div class="container">
-                                        <div class="row">
-                                            <input type="hidden" class="pset_id" name="pset_id" t-att-value="pset.id"/>
-                                            <div class="col-md-2">
-                                              <div class="oe_product_image">
-                                                  <img t-attf-src="/web/image/product.set/#{pset.id}/image/100x100" class="img img-responsive" style="margin:auto;"/>
-                                              </div>
-                                            </div>
-
-                                            <div class="col-md-8">
-                                            <section>
-                                                <div t-att-id="'#pset-base-%s' % pset.id" t-att-class="'text-info oe_product_set_open' if opened == pset.id else 'text-info'" style="cursor: pointer;">
-                                                    <label>Code and Name: </label>
-                                                    <a style="cursor:pointer" data-toggle="collapse" data-parent="#accordion" t-att-href="'#pset-%s' % pset.id">
-                                                        <label>
-                                                            <i class="fa fa-chevron-down"/> [<t t-esc="pset.code"/>] <t t-esc="pset.name"/>
-                                                        </label>
-                                                    </a>
-                                                </div>
-                                                <div class="oe_product_sets">
-                                                  <label>Price: </label>
-                                                    <label>
-                                                        <t t-esc="pset.amount_total" t-options="{'widget': 'monetary', 'display_currency': pset.currency_id}"/>
-                                                    </label>
-                                                </div>
-
-                                                <div class="nav nav-pills nav-stacked oe_product_sets sets_state">
-                                                    <form class="js_state_product_sets" t-attr-id="'#pset-form-%s' % pset.id" t-att-data="pset.id">
-                                                        <label>Status: </label>
-                                                        <label class="radio-inline">
-                                                            <input type="radio" name="state" t-att-data="pset.id" t-att-value="'draft'" t-att-checked="'checked' if pset.state == 'draft' else None"/>Draft
-                                                        </label>
-                                                        <label class="radio-inline">
-                                                            <input type="radio" name="state" t-att-data="pset.id" t-att-value="'progress'" t-att-checked="'checked' if pset.state == 'progress' else None"/>Progress
-                                                        </label>
-                                                        <label class="radio-inline">
-                                                            <input type="radio" name="state" t-att-data="pset.id" t-att-value="'freeze'" t-att-checked="'checked' if pset.state == 'freeze' else None"/>Freeze
-                                                        </label>
-                                                    </form>
-                                                </div>
-                                                <form class="form-inline">
-                                                    <div class="oe_product_sets sets_edit" t-att-data="pset.id" style="margin-top:16px">
-                                                        <a class="o_prodset_rm no-decoration" style="margin-left:8px"><i class="fa fa-trash-o"/> Remove</a>
-                                                        <a class="o_prodset_edit no-decoration" style="margin-left:8px"><i class="fa fa-pencil-square-o"/> Edit</a>
-                                                        <a class="o_prodset_dublicate no-decoration" style="margin-left:8px"><i class="fa fa-files-o"/> Duplicate</a>
-                                                    </div>
-                                                </form>
-                                            </section>
-                                            </div>
-                                            <div class="col-md-2">
-                                              <div class="pull-right text-center td-set-btn" >
-                                                  <input name="product_set_id" t-att-value="pset.id" type="hidden"/>
-                                                  <a class="btn btn-default btn-block o_prodset_add mb4" t-att-value="pset.id">Add <span class="hidden-xs">Set</span></a>
-                                              </div>
-
-                                              <div class="css_quantity input-group oe_website_spinner">
-                                                  <a t-attf-href="#" class="mb8 input-group-addon js_add_pset_cart_json hidden-xs">
-                                                    <i class="fa fa-minus"></i>
-                                                  </a>
-                                                  <input type="text" class="js_quantity form-control quantity" data-min="1" name="add_qty" t-att-data-pset-id="pset.id" value="1"/>
-                                                  <a t-attf-href="#" class="mb8 input-group-addon float_left js_add_pset_cart_json hidden-xs">
-                                                    <i class="fa fa-plus"></i>
-                                                  </a>
-                                              </div>
-                                            </div>
-                                        </div>
-                                      </div>
-                                    </div>
-                                    <div t-att-id="'pset-%s' % pset.id" class="panel-collapse collapse">
-                                        <div class="panel-body">
-                                            <section class="container product-section">
-                                            <table class="table table-bordered table-striped table-hover text-center mt16 table-comparator" id="o_comparelist_table">
-                                                <body>
-                                                    <t t-foreach="pset.set_lines" t-as="prodline">
-                                                        <tr t-att-data-prodline-id='prodline.id' t-att-data-product-id='prodline.product_id.id' t-att-data-prodset-id='pset.id'>
-                                                            <td class='td-img'>
-                                                                <a t-att-href="'/shop/product/%s' % slug(prodline.product_id.product_tmpl_id)">
-                                                                    <img t-attf-src="/web/image/product.product/#{prodline.product_id.id}/image/100x100" class="img img-responsive" style="margin:auto;"/>
-                                                                </a>
-                                                            </td>
-                                                            <td class='text-left'>
-                                                                <strong><a t-att-href="'/shop/product/%s' % slug(prodline.product_id.product_tmpl_id)"><t t-esc="prodline.product_id.display_name" /></a></strong>
-                                                                <small class='hidden-xs'><p t-field="prodline.product_id.description_sale" class="text-muted"/></small>
-                                                                <a class="o_product_set_rm no-decoration"><small><i class='fa fa-trash-o'></i> Remove</small></a>
-                                                            </td>
-                                                            <td style='width:80px'>
-                                                                <t t-esc='prodline.quantity'/>
-                                                            </td>
-                                                            <td style='width:80px'>
-                                                                <t t-esc='prodline.price_subtotal' t-options="{'widget': 'monetary', 'display_currency': prodline.currency_id}"/>
-                                                            </td>
-                                                            <td style='width:80px'>
-                                                                <t t-esc='prodline.price_unit' t-options="{'widget': 'monetary', 'display_currency': prodline.currency_id}"/>
-                                                            </td>
-                                                            <td class='text-center td-product-set-btn'>
-                                                                <input name="product_id" t-att-value="prodline.product_id.id" type="hidden"/>
-                                                                <a class="btn btn-default btn-block o_product_set_add mb4" >Add <br/>to Cart</a>
-                                                            </td>
-                                                        </tr>
-                                                    </t>
-                                                </body>
-                                            </table>
-                                            </section>
-                                        </div>
-                                    </div>
-                                </div>
-                            </t>
+                    </div>
+<!--                    Add buttons to manipulate in set-->
+                </div>
+<!--                <div class="col-md-1" name="price_subtotal" groups="account.group_account_invoice">-->
+<!--                    <t t-esc='price_subtotal' t-options="{'widget': 'monetary', 'display_currency': currency_id}"/>-->
+<!--                </div>-->
+<!--                <div class="col-md-1" name="price_unit" groups="account.group_account_invoice">-->
+<!--                    <t t-esc='price_unit' t-options="{'widget': 'monetary', 'display_currency': currency_id}"/>-->
+<!--                </div>-->
+<!--                <div class="col-md-2" groups="!account.group_account_invoice"/>-->
+            </div>
+            <div class='col-md-3 col-sm-12'>
+                <t t-if="pset">
+                    <input name="product_id" t-att-value="product_id.id" type="hidden"/>
+                    <input name="hold_quantity" t-att-data="product_id.id" t-att-value="quantity" type="hidden"/>
+                    <div class="input-group">
+                        <div class="input-group">
+<!--                            <a t-attf-href="#" class="input-group-addon js_add_pset_cart_product_json hidden-xs" readonly="readonly">-->
+<!--                                <i class="fa fa-minus"></i>-->
+<!--                            </a>-->
+                            <input type="text"
+                                   class="js_quantity form-control quantity"
+                                   data-min="0"
+                                   name="add_qty"
+                                   t-att-pset-data-row-id="'%s-%s' % (prefix, pset_data_row_id)"
+                                   t-att-data-row-id="'%s-%s' % (prefix, data_row_id)"
+                                   t-att-data-product-id='product_id.id'
+                                   t-att-data-lot-id="lot and lot.id or ''"
+                                   t-att-value="quantity"
+                                   readonly="readonly"/>
+<!--                            <a t-attf-href="#" class="input-group-addon float_left js_add_pset_cart_product_json hidden-xs" readonly="readonly">-->
+<!--                                <i class="fa fa-plus"></i>-->
+<!--                            </a>-->
+<!--                            <a class="input-group-addon o_product_add" t-att-data-mode="prefix" disabled="disabled"><i class="fa fa-floppy-o"></i></a>-->
                         </div>
-                    </section>
-                    <div class="products_pager">
-                        <t t-call="website.pager" />
+                    </div>
+                </t>
+                <t t-if="prefix == 'edit' and not pset">
+                    <input name="product_id" t-att-value="product_id.id" type="hidden"/>
+                    <input name="hold_quantity" t-att-data="product_id.id" t-att-value="quantity" type="hidden"/>
+                    <div class="css_quantity input-group oe_website_spinner mb4">
+                        <div class="input-group">
+                            <a t-attf-href="#" class="input-group-addon js_add_pset_cart_product_json hidden-xs">
+                                <i class="fa fa-minus"></i>
+                            </a>
+                            <input type="text"
+                                   class="js_quantity form-control quantity"
+                                   data-min="0"
+                                   name="add_qty"
+                                   t-att-pset-data-row-id="'%s-%s' % (prefix, pset_data_row_id)"
+                                   t-att-data-row-id="'%s-%s' % (prefix, data_row_id)"
+                                   t-att-data-product-id='product_id.id'
+                                   t-att-data-lot-id="lot and lot.id or ''"
+                                   t-att-value="quantity"/>
+                            <a t-attf-href="#" class="input-group-addon float_left js_add_pset_cart_product_json hidden-xs">
+                                <i class="fa fa-plus"></i>
+                            </a>
+                            <a class="input-group-addon o_product_add" t-att-data-mode="prefix"><i class="fa fa-floppy-o"></i></a>
+                        </div>
+                    </div>
+                </t>
+                <t t-if="prefix == 'save' and not pset">
+                    <div class="input-group">
+                        <input type="text" class="js_quantity form-control quantity" data-min="0" name="add_qty" t-att-pset-data-row-id="'%s-%s' % (prefix, pset_data_row_id)" t-att-data-row-id="'%s-%s' % (prefix, data_row_id)" t-att-data-product-id='product_id.id' t-att-data-lot-id="lot and lot.id or ''" t-att-value="quantity"/>
+                        <a class="input-group-addon o_product_del" t-att-data-mode="prefix"><i class="fa fa-trash"></i></a>
+                    </div>
+                </t>
+            </div>
+        </div>
+    </template>
+
+    <template id="buttons_manipulate_product_product_set" name="Edit products buttons">
+        <div class="row" groups="account.group_account_invoice" t-if="set">
+            <a class="o_product_set_rm no-decoration" style="margin-left:8px"><i class='fa fa-trash-o'></i> Remove</a>
+            <a class="o_product_set_add no-decoration" style="margin-left:8px"><i class='fa fa-plus'></i> Add</a>
+        </div>
+    </template>
+
+    <template id="buttons_manipulate_product_set" name="Edit product set buttons">
+        <div class="row" groups="account.group_account_invoice">
+            <div class="col-md-12 nav nav-pills nav-stacked oe_product_sets sets_state">
+                <form class="js_state_product_sets" t-attr-id="'#pset-form-%s' % pset.id" t-att-data="pset.id">
+                    <label>Status: </label>
+                    <label class="radio-inline">
+                        <input type="radio" name="state" t-att-data="pset.id" t-att-value="'draft'" t-att-checked="'checked' if pset.state == 'draft' else None"/>Draft
+                    </label>
+                    <label class="radio-inline">
+                        <input type="radio" name="state" t-att-data="pset.id" t-att-value="'progress'" t-att-checked="'checked' if pset.state == 'progress' else None"/>Progress
+                    </label>
+                    <label class="radio-inline">
+                        <input type="radio" name="state" t-att-data="pset.id" t-att-value="'freeze'" t-att-checked="'checked' if pset.state == 'freeze' else None"/>Freeze
+                    </label>
+                </form>
+            </div>
+            <form class="form-inline">
+                <div class="oe_product_sets sets_edit" t-att-data="pset.id" style="margin-top:16px">
+                    <a class="o_prodset_rm no-decoration" style="margin-left:8px"><i class="fa fa-trash-o"/> Remove</a>
+                    <a class="o_prodset_edit no-decoration" style="margin-left:8px"><i class="fa fa-pencil-square-o"/> Edit</a>
+                    <a class="o_prodset_duplicate no-decoration" style="margin-left:8px"><i class="fa fa-files-o"/> Duplicate</a>
+                </div>
+            </form>
+        </div>
+    </template>
+
+    <template id="product_set_sign" name="Product set signature">
+        <t t-foreach="orders" t-as="order">
+            <div id="product_set_order_sign">
+                <div class="row" t-if="portal_confirmation == 'sign'" id="portal_sign">
+                    <div class="col-md-offset-6 col-md-6 col-sm-12">
+                        <h4>Accept &amp; Sign</h4>
+                        <t t-call="portal.portal_signature">
+                            <t t-set="object" t-value="order"/>
+                            <t t-set="partner_name" t-value="order.partner_contact_id.name"/>
+                            <t t-set="callUrl" t-value="'/shop/sets/my/quotes/accept'"/>
+                            <t t-set="signLabel" t-value="'Accept Order'"/>
+                            <t t-set="accessToken" t-value="order.access_token"/>
+                        </t>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12 col-sm-12">
+                        <img t-attf-src="/web/image/sale.order/#{order.id}/customer_signature/600x300" class="card-img" style="margin:auto;"/>
                     </div>
                 </div>
             </div>
         </t>
+    </template>
+
+    <template id="product_set" name="Product Set Page">
+        <t t-call="website.layout">
+            <div class="container oe_website_sale">
+                <style>
+                    .modal-backdrop {
+                        z-index: -1;
+                    }
+                </style>
+                <t t-set="additional_title">Shop By Product Set</t>
+                <div class="row">
+                    <div class="col-sm-12 col-md-12 oe_overflow_ellipsis">
+                       <ul class="nav nav-pills">
+                            <li class="active"><a data-toggle="pill" href="#my-jobs">My Job</a></li>
+            <!--                        <li class="active"><a data-toggle="tab" href="#my-current-sets">My Sets</a></li>-->
+            <!--                        <li class="active"><a data-toggle="tab" href="#my-current-products">My Products</a></li>-->
+                            <li><a data-toggle="pill" href="#my-transcendent">Current Sale Order</a></li>
+                            <li><a data-toggle="pill" href="#my-account">My Orders</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-12 col-md-12">
+                        <div class="tab-content">
+                            <div class="tab-pane active mt8" id="my-jobs">
+                                <t t-call="sale_product_set_website_sale.own_product_set_home"/>
+                            </div>
+    <!--                        <div class="tab-pane active col-md-offset-1" id="my-current-sets">-->
+    <!--                            <t t-call="sale_product_set_website_sale.own_product_set"/>-->
+    <!--                        </div>-->
+    <!--                        <div class="tab-pane active col-md-offset-1" id="my-current-products">-->
+    <!--                            <t t-call="sale_product_set_website_sale.own_product_template"/>-->
+    <!--                        </div>-->
+                            <div class="tab-pane mt8" id="my-transcendent">
+                                <t t-call="sale_product_set_website_sale.own_transcendent"/>
+                            </div>
+                            <div class="tab-pane mt8" id="my-account">
+                                <t t-call="sale_product_set_website_sale.own_orders"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="own_order_page_shipping" name="Sets Orders Shipping Followup">
+        <t t-foreach="last_orders" t-as="last_order">
+            <div class="row" t-att-style="'display: none;' if len(last_order.picking_ids.filtered(lambda picking: picking.picking_type_id.code != 'internal').ids) > 0 else ''">
+                <div class="col-md-12 form-group text">
+                    <t t-if="last_order.picking_ids">
+                        <div class="col-sm-4">
+                            <span class="control-label">Delivery Orders</span>
+                        </div>
+                        <div class="col-sm-8">
+                            <t t-foreach="last_order.picking_ids.filtered(lambda picking: picking.picking_type_id.code != 'internal')" t-as="i">
+                                <t t-set="report_url" t-value="'/my/picking/pdf/%s?%s' % (i.id, keep_query())"/>
+                                <div id='picking_info'>
+                                    <a t-att-href="report_url"><span class="fa fa-download"/></a>
+                                    <a t-att-href="report_url"><span t-field="i.name"/></a>
+                                    <span class="text-muted" t-field="i.date" t-options='{"widget": "date"}'/>
+                                    <t t-if="i.state == 'done'">
+                                        <span class="label label-success label-text-align"><i class="fa fa-fw fa-truck"/> Shipped</span>
+                                    </t>
+                                    <t t-if="i.state == 'partially_available'">
+                                        <span class="label label-warning label-text-align"><i class="fa fa-fw fa-clock-o"/> Partially Available</span>
+                                    </t>
+                                    <t t-if="i.state == 'cancel'">
+                                        <span class="label label-danger label-text-align"><i class="fa fa-fw fa-times"/> Cancelled</span>
+                                    </t>
+                                    <t t-if="i.state in ['draft', 'waiting', 'confirmed', 'assigned']">
+                                        <span class="label label-info label-text-align"><i class="fa fa-fw fa-clock-o"/> Preparation</span>
+                                    </t>
+                                </div>
+                            </t>
+                        </div>
+                    </t>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="own_product_set_home" name="Sets My Portal">
+        <div class="oe_structure"></div>
+        <div class="oe_structure my-job-section"></div>
+        <t t-foreach="orders" t-as="order">
+            <div class="order-id-section">
+                <div class="row">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="col-md-6 col-sm-12">
+                        <input class="js_order" name="order-datas" t-att-name="'order-%s' % order.id" t-data-field-name="id" t-att-value="order.id" type="hidden"/>
+                    </div>
+                    <div class="col-md-6 col-sm-12">
+                        <a t-attf-href="#" class="input-group-addon js_order_sale_new_json">
+                            <i class="fa fa-plus"></i>
+                        </a>
+                        <a t-attf-href="#" class="input-group-addon js_order_sale_save_json" t-att-name="'order-%s' % order.id" t-att-value="order.id">
+                            <i class="fa fa-floppy-o"></i>
+                        </a>
+                        <a t-attf-href="#" class="input-group-addon js_order_sale_validate_json" t-att-name="'order-%s' % order.id" t-att-value="order.id">
+                            <i class="fa fa-check"></i>
+                        </a>
+                        <a target="_blank" t-att-href="'/shop/sets/my/orders/pdf/%s?%s' % (order.id, keep_query())" class="input-group-addon float_left js_order_sale_print_json">
+                            <i class="fa fa fa-print"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="row">
+                    <span id="picking-id-section">
+                        <t t-call="sale_product_set_website_sale.own_order_page_shipping"/>
+                    </span>
+                </div>
+            </div>
+        </t>
+        <hr/>
+        <div class="panel-group" id="accordion">
+            <div class="panel panel-default my-order-section">
+                <div class="panel-heading oe_panel_header_order_data">
+                    <h4 class="panel-title">
+                        <a data-toggle="collapse" data-parent="#accordion" href="#my-order-partner">
+                            <strong>Order Data</strong>
+                        </a>
+                    </h4>
+                </div>
+                <div class="panel-collapse collapse collapse" id="my-order-partner" >
+                    <div class="panel panel-default oe_panel_body_order_data order-section">
+                        <div class="panel-body" style="padding: 10px 15px;">
+                            <span id="panel-order-data">
+                               <t t-call="sale_product_set_website_sale.own_sale_order"/>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="panel panel-default my-patient-section">
+                <div class="panel-heading oe_panel_header_patient_data">
+                    <h4 class="panel-title">
+                        <a data-toggle="collapse" data-parent="#accordion" href="#my-order-patient">
+                            <strong>Patient Data</strong>
+                        </a>
+                    </h4>
+                </div>
+                <div class="panel-collapse collapse" id="my-order-patient" >
+                    <div class="panel panel-default oe_panel_body_patient_data patient-section">
+                       <div class="panel-body" style="padding: 10px 15px;">
+                           <span id="panel-patient-order-data">
+                               <t t-call="sale_product_set_website_sale.own_patient_data"/>
+                           </span>
+                       </div>
+                    </div>
+                </div>
+            </div>
+            <div class="panel panel-default my-sets-section">
+                <div class="panel-heading oe_panel_header_my_choice">
+                    <h4 class="panel-title">
+                        <a data-toggle="collapse" data-parent="#accordion" href="#my-sets">
+                            <strong>My Choice</strong>
+                        </a>
+                    </h4>
+                </div>
+                <div class="panel-collapse collapse" id="my-sets" >
+                    <div class="panel panel-default oe_panel_body_my_choice my-set-section">
+                       <div class="panel-body">
+                           <div class="oe_structure"/>
+                           <div id="pagination-product-sets" class="product_set_pager_search">
+                                <div class="row" style="width: 100%;">
+                                    <div class="col-xs-12 col-md-12 col-sm-12 text-center">
+                                        <t t-call="sale_product_set_website_sale.website_prodset_search_box">
+                                            <t t-set="prodset_search_class" t-value="'pagination form-inline o_prodset_search'"/>
+                                        </t>
+                                    </div>
+<!--                                        <div class="col-md-8 text-left">-->
+<!--                                            <t t-set="pager" t-value="pset_pager"/>-->
+<!--                                            <t t-call="sale_product_set_website_sale.pager">-->
+<!--                                                <t t-set="classname" t-value="o_prodset_pagination"/>-->
+<!--                                            </t>-->
+<!--                                        </div>-->
+                                </div>
+                           </div>
+                           <span id="panel-product-sets">
+<!--                                   <t t-set="show_products" t-value="True"/>-->
+<!--                                   <t t-call="sale_product_set_website_sale.own_product_set"/>-->
+                           </span>
+                       </div>
+                    </div>
+                </div>
+            </div>
+<!--                <div class="panel panel-default my-products-section">-->
+<!--                    <div class="panel-heading">-->
+<!--                        <h4 class="panel-title">-->
+<!--                            <a data-toggle="collapse" data-parent="#accordion" href="#my-products">-->
+<!--                                <strong>Products</strong>-->
+<!--                            </a>-->
+<!--                        </h4>-->
+<!--                    </div>-->
+<!--                    <div class="panel-collapse collapse" id="my-products" >-->
+<!--                        <div class="panel panel-default my-product-section">-->
+<!--                           <div class="panel-body" style="padding: 10px 15px;">-->
+<!--                               <div class="oe_structure"/>-->
+<!--                               <div id="pagination-product-sets" class="product_set_pager_search">-->
+<!--                                    <div class="row" style="width: 100%;">-->
+<!--                                        <div class="col-md-4 text-right">-->
+<!--                                            <t t-call="sale_product_set_website_sale.website_prodset_search_box">-->
+<!--                                                <t t-set="prodset_search_class" t-value="'pagination form-inline o_products_search'"/>-->
+<!--                                            </t>-->
+<!--                                        </div>-->
+<!--                                        <div class="col-md-8 text-left">-->
+<!--                                            <t t-set="pager" t-value="product_pager"/>-->
+<!--                                            <t t-call="sale_product_set_website_sale.pager">-->
+<!--                                                <t t-set="classname" t-value="o_products_pagination"/>-->
+<!--                                            </t>-->
+<!--                                        </div>-->
+<!--                                    </div>-->
+<!--                               </div>-->
+<!--                               <span id="panel-product-category">-->
+<!--                                   <t t-call="sale_product_set_website_sale.own_product_template"/>-->
+<!--                               </span>-->
+<!--                           </div>-->
+<!--                        </div>-->
+<!--                    </div>-->
+<!--                </div>-->
+            <div class="panel panel-default my-order-lines-section">
+                <div class="panel-heading oe_panel_header_order_lines">
+                    <h4 class="panel-title">
+                        <a data-toggle="collapse" data-parent="#accordion" href="#my-order-lines">
+                            <strong>Order Lines</strong>
+                        </a>
+                    </h4>
+                </div>
+                <div class="panel-collapse collapse" id="my-order-lines" >
+                    <div class="panel panel-default oe_panel_body_order_lines order-line-section">
+                       <div class="panel-body" style="padding: 10px 15px;">
+                           <span id="panel-product-order-lines">
+                               <t t-call="sale_product_set_website_sale.own_sale_order_line"/>
+                           </span>
+                       </div>
+                    </div>
+                </div>
+            </div>
+            <div class="panel panel-default my-order-sing-section">
+                <div class="panel-heading oe_panel_header_order_sign">
+                    <h4 class="panel-title">
+                        <a data-toggle="collapse" data-parent="#accordion" href="#my-order-sign">
+                            <strong>Order Signature</strong>
+                        </a>
+                    </h4>
+                </div>
+                <div class="panel-collapse collapse" id="my-order-sign" >
+                    <div class="panel panel-default oe_panel_body_order_sign order-sign-section">
+                       <div class="panel-body" style="padding: 10px 15px;">
+                           <span id="panel-order-signature">
+                               <t t-call="sale_product_set_website_sale.product_set_sign"/>
+                           </span>
+                       </div>
+                    </div>
+                </div>
+            </div>
+            <div class="panel panel-default my-order-sing-section">
+                <div class="panel-heading oe_panel_header_order_sign">
+                    <h4 class="panel-title">
+                        <a data-toggle="collapse" data-parent="#accordion" href="#my-order-attachments">
+                            <strong>Order Attachments</strong>
+                        </a>
+                    </h4>
+                </div>
+                <div class="panel-collapse collapse" id="my-order-attachments" >
+                    <div class="panel panel-default oe_panel_body_order_attachments order-attachments-section">
+                       <div class="panel-body" style="padding: 10px 15px;">
+                           <span id="panel-order-attachments">
+                               <t t-call="sale_product_set_website_sale.upload_files"/>
+                           </span>
+                       </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-12 col-md-12 oe_structure"/>
+    </template>
+
+    <template id="own_sale_order" name="My Sale Order Data">
+        <div id="order">
+            <t t-foreach="orders" t-as="order">
+                <input class="js_sale_order" t-att-data-row-id="order.id" name="sale_order_id" t-att-value="order.id" type="hidden"/>
+                <div class="row">
+                    <div class="col-md-6 col-sm-12 form-group text">
+                        <div class="col-md-4 col-sm-4">
+                            <span class="control-label">Partner</span>
+                        </div>
+                        <div class="col-md-8 col-sm-8">
+                            <input class="js_partner" t-att-data-row-id="order.id" name="parent-partner" data-field-name="partner_id" t-att-value="order.partner_id.id" type="hidden"/>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-sm-12 form-group dropdown">
+                        <div class="col-md-4 col-sm-4">
+                            <span>Partner address</span>
+                        </div>
+                        <div class="col-sm-8">
+                            <input class="js_partner" t-att-data-row-id="order.id" name="child-partner" data-field-name="partner_shipping_id" t-att-data-parent-id="order.partner_id and order.partner_id.id or ''" t-att-value="order.partner_shipping_id.id" type="hidden"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 col-sm-12 form-group text">
+                        <div class="col-md-4 col-sm-4">
+                            <span class="control-label">Partner invoice</span>
+                        </div>
+                        <div class="col-md-8 col-sm-8">
+                            <input class="js_partner" t-att-data-row-id="order.id" name="child-partner" data-field-name="partner_invoice_id" t-att-data-parent-id="order.partner_id and order.partner_id.id or ''" t-att-value="order.partner_invoice_id.id" type="hidden"/>
+                        </div>
+                    </div>
+                    <div class="col-md-6 form-group dropdown">
+                        <div class="col-md-4 col-sm-4">
+                            <span class="control-label">Partner contact</span>
+                        </div>
+                        <div class="col-md-8 col-sm-8">
+                            <input class="js_partner" t-att-data-row-id="order.id" name="child-partner" data-field-name="partner_contact_id" t-att-data-parent-id="order.partner_id and order.partner_id.id or ''" t-att-value="order.partner_contact_id.id" type="hidden"/>
+                        </div>
+                    </div>
+                </div>
+                <hr/>
+                <div class="row">
+                    <div class="col-md-6 col-sm-12 form-group text">
+                        <div class="col-md-4 col-sm-4">
+                            <span>Assistant contacts</span>
+                        </div>
+                        <div class="col-md-8 col-sm-8">
+                            <input class="js_partner_field_multiple" t-att-data-row-id="order.id" name="assistant-partners" data-field-name="assistant_contact_ids" t-att-value="order.assistant_contact_ids.ids" type="hidden"/>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-sm-12 form-group dropdown">
+                        <div class="col-md-4 col-sm-4">
+                            <span>Assistant users</span>
+                        </div>
+                        <div class="col-md-8 col-sm-8">
+                            <input class="js_partner_field_multiple" t-att-data-row-id="order.id" name="assistant-users" data-field-name="assistant_user_ids" t-att-value="order.assistant_user_ids.ids" type="hidden"/>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </template>
+
+    <template id="own_patient_data" name="Patient data">
+        <div id="patient">
+            <t t-foreach="orders" t-as="order">
+                <input class="js_sale_order_patient" t-att-data-row-id="order.id" name="patient_data_file_id" t-att-value="order.patient_data_file_id.id" type="hidden"/>
+                <form class="form-group js_patient_data">
+                    <div class="row">
+                        <div class="col-md-6 col-sm-12 form-group text">
+                            <div class="col-md-4 col-sm-4">
+                                <span class="control-label">Patient Name</span>
+                            </div>
+                            <div class="col-md-8 col-sm-8">
+                                <input type="hidden"
+                                       class="js_partner"
+                                       t-att-data-row-id="order.id"
+                                       name="parent-partner"
+                                       data-field-name="partner_patient_id"
+                                       t-att-value="order.partner_patient_id.id"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 col-sm-12 form-group text">
+                            <div class="col-md-4 col-sm-4">
+                                <span class="control-label">Patient Clinical Path</span>
+                            </div>
+                            <div class="col-md-8 col-sm-8">
+                                <input type="text"
+                                        class="form-control js_patient"
+                                        style="width: 100%;"
+                                        t-att-data-row-id="order.id"
+                                        name="parent-data"
+                                        data-field-name="patient_clinical_path_ref"
+                                        t-att-data-parent-id="order.patient_data_file_id"
+                                        t-att-value="order.patient_clinical_path_ref"/>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-sm-12 form-group text">
+                            <div class="col-md-4 col-sm-4">
+                                <span class="control-label">Patient Case number</span>
+                            </div>
+                            <div class="col-md-8 col-sm-8">
+                                <input type="text"
+                                       class="form-control js_patient"
+                                       style="width: 100%;"
+                                       t-att-data-row-id="order.id"
+                                       name="parent-data"
+                                       data-field-name="patient_clinical_case_number"
+                                       t-att-data-parent-id="order.patient_data_file_id"
+                                       t-att-value="order.patient_clinical_case_number"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 col-sm-12 form-group text">
+                            <div class="col-md-4 col-sm-4">
+                                <span class="control-label">Patient Incident number</span>
+                            </div>
+                            <div class="col-md-8 col-sm-8">
+                                <input type="text"
+                                       class="form-control js_patient"
+                                       style="width: 100%;"
+                                       t-att-data-row-id="order.id"
+                                       name="parent-data"
+                                       data-field-name="patient_incident_nr"
+                                       t-att-data-parent-id="order.patient_data_file_id"
+                                       t-att-value="order.patient_incident_nr"/>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-sm-12 form-group text">
+                            <div class="col-md-4 col-sm-4">
+                                <span class="control-label">Visit Number</span>
+                            </div>
+                            <div class="col-md-8 col-sm-8">
+                                <input type="text"
+                                       class="form-control js_patient"
+                                       style="width: 100%;"
+                                       t-att-data-row-id="order.id"
+                                       name="parent-data"
+                                       data-field-name="patient_visit_nr"
+                                       t-att-data-parent-id="order.patient_data_file_id"
+                                       t-att-value="order.patient_visit_nr"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 col-sm-12 form-group datetime">
+                            <div class="col-md-4 col-sm-4">
+                                <span class="control-label">Patient date of birth</span>
+                            </div>
+                            <div class="col-md-8 col-sm-8">
+                                <input type="text"
+                                    id="patient_date_of_birthID"
+                                    class="form-control datetimepicker-input js_patient_date"
+                                    data-target="#patient_date_of_birthID"
+                                    style="text-align: left;" autocomplete="off"
+                                    data-toggle="datetimepicker"
+                                    name="parent-data"
+                                    t-att-data-row-id="order.id"
+                                    data-field-name="patient_date_of_birth"
+                                    t-att-data-parent-id="order.patient_data_file_id"
+                                    t-att-value="order.patient_date_of_birth"/>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-sm-12 form-group text">
+                            <div class="col-md-4 col-sm-4">
+                                <span class="control-label">Material Acquisition Nr.</span>
+                            </div>
+                            <div class="col-md-8 col-sm-8">
+                                <input type="text"
+                                       class="form-control js_patient"
+                                       style="width: 100%;"
+                                       t-att-data-row-id="order.id"
+                                       name="parent-data"
+                                       data-field-name="patient_material_aquisition"
+                                       t-att-data-parent-id="order.patient_data_file_id"
+                                       t-att-value="order.patient_material_aquisition"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 col-sm-12 form-group text">
+                            <div class="col-md-4 col-sm-4">
+                                <span class="control-label">Fund Confirmation</span>
+                            </div>
+                            <div class="col-md-8 col-sm-8">
+                                <input type="text"
+                                        class="form-control js_patient"
+                                        style="width: 100%;"
+                                        t-att-data-row-id="order.id"
+                                        name="parent-data"
+                                        data-field-name="patient_fund_confirmation"
+                                        t-att-data-parent-id="order.patient_data_file_id"
+                                        t-att-value="order.patient_fund_confirmation"/>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-sm-12 form-group text">
+                            <div class="col-md-4 col-sm-4">
+                                <span class="control-label">ADA</span>
+                            </div>
+                            <div class="col-md-8 col-sm-8">
+                                <input type="text"
+                                       class="form-control js_patient"
+                                       style="width: 100%;"
+                                       t-att-data-row-id="order.id"
+                                       name="parent-data"
+                                       data-field-name="patient_ada"
+                                       t-att-data-parent-id="order.patient_data_file_id"
+                                       t-att-value="order.patient_ada"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 col-sm-12 form-group text">
+                            <div class="col-md-4 col-sm-4">
+                                <span class="control-label">Tender</span>
+                            </div>
+                            <div class="col-md-8 col-sm-8">
+                                <input type="text"
+                                       class="form-control js_patient"
+                                       style="width: 100%;"
+                                       t-att-data-row-id="order.id"
+                                       name="parent-data"
+                                       data-field-name="patient_tender"
+                                       t-att-data-parent-id="order.patient_data_file_id"
+                                       t-att-value="order.patient_tender"/>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-sm-12 form-group datetime">
+                            <div class="col-md-4 col-sm-4">
+                                <span class="control-label">Surgery date</span>
+                            </div>
+                            <div class="col-md-8 col-sm-8">
+                                <input type="text"
+                                    id="patient_surgery_dateID"
+                                    class="form-control datetimepicker-input js_patient_date"
+                                    style="text-align: left;" autocomplete="off"
+                                    data-target="#patient_surgery_dateID"
+                                    name="parent-data"
+                                    t-att-data-row-id="order.id"
+                                    data-field-name="patient_surgery_date"
+                                    t-att-data-parent-id="order.patient_data_file_id"
+                                    t-att-value="order.patient_surgery_date"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12 col-sm-12 form-group text">
+                            <div class="col-md-12 col-sm-12">
+                                <textarea
+                                        class="form-control js_patient"
+                                        style="height: 200px; width: 100%;"
+                                        t-att-data-row-id="order.id"
+                                        name="parent-data"
+                                        data-field-name="patient_note"
+                                        t-att-data-parent-id="order.patient_data_file_id"
+                                        t-esc="order.patient_note">
+                                </textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <input style="display: none;" type="submit" name="parent-data-submit" value="Submit"/>
+                </form>
+            </t>
+        </div>
+    </template>
+
+    <template id="own_sale_order_line" name="My Sale Order Line">
+        <div id="orders">
+            <t t-set="block_add" t-value="True"/>
+            <t t-set="prefix" t-value="'save'"/>
+            <t t-if="order_lines_psets">
+                <t t-set="product_sets" t-value="order_lines_pset_lines"/>
+                <t t-set="pset_qty" t-value="order_lines_pset_uom_qty"/>
+                <t t-set="products_sets" t-value="order_lines_products_sets"/>
+                <t t-set="products" t-value="order_lines_products"/>
+                <t t-set="pset_products_qty" t-value="order_lines_pset_products_qty"/>
+                <t t-call="sale_product_set_website_sale.own_product_set"/>
+            </t>
+            <t t-else="">
+                <t t-set="products" t-value="order_lines_products"/>
+                <t t-set="products_qty" t-value="order_lines_products_qty"/>
+                <t t-call="sale_product_set_website_sale.own_product_template"/>
+            </t>
+        </div>
+    </template>
+
+    <template id="own_product_template" name="My products">
+        <div id="products">
+            <div class="panel panel-default product-section">
+                <t t-foreach="products" t-as="product">
+                    <t t-set="pset_data_row_id" t-value="product_index+1"/>
+                    <t t-set="data_row_id" t-value="product_index+1"/>
+                    <t t-if="product._name in ['product.template', 'product.product']">
+                        <t t-set="product_id" t-value="product"/>
+                        <t t-set="quantity" t-value="1"/>
+                    </t>
+                    <t t-if="product._name == 'sale.order.line'">
+                        <t t-set="product_id" t-value="product.product_id"/>
+                        <t t-set="quantity" t-value="product.product_uom_qty"/>
+                    </t>
+                    <t t-if="'lot_id' in product._fields">
+                        <t t-set="lot" t-value="product.lot_id"/>
+                    </t>
+                    <t t-else="">
+                        <t t-set="lot" t-value="False"/>
+                    </t>
+<!--                <t t-set="price_subtotal" t-value="product.website_price"/>-->
+<!--                <t t-set="price_unit" t-value="compute_currency(product.website_public_price)"/>-->
+                    <t t-set="currency_id" t-value="website.currency_id"/>
+                    <div class="panel-body product-section" style="padding: 10px 15px;">
+                        <t t-call="sale_product_set_website_sale.products_item">
+                            <t t-set="show_publish" t-value="True"/>
+                        </t>
+                    </div>
+                </t>
+            </div>
+        </div>
+    </template>
+
+    <template id="own_product_set" name="My product sets">
+        <div id="sets">
+            <section class="prodset-section">
+                <div class="panel-group" id="pset-accordion">
+                    <t t-if="not prefix">
+                        <t t-set="prefix" t-value="'edit'"/>
+                    </t>
+                    <t t-foreach="product_sets" t-as="pset">
+                        <t t-set="pset_data_row_id" t-value="pset_index"/>
+                        <t t-if="pset_qtys and pset_qtys.get(pset)">
+                           <t t-set="pset_qty" t-value="pset_qtys[pset]"/>
+                        </t>
+                        <t t-else="">
+                           <t t-set="pset_qty" t-value="1"/>
+                        </t>
+                        <div class="panel panel-default pset-section">
+                            <div class="panel-heading">
+                              <!-- <div class="oe_product oe_list" style="border-bottom:0;"> -->
+                                <div class="row">
+                                    <input type="hidden" class="pset_id" name="pset_id" t-att-value="pset.id"/>
+                                    <div class="col-md-9 col-sm-12 thumbnail" style="background-color: transparent; border: 0;">
+                                        <div class="col-sm-12 col-md-2">
+                                            <a data-toggle="collapse" data-parent="#pset-accordion" t-att-href="'#%s-pset-%s' % (prefix, pset.id)">
+                                                <img t-attf-src="/web/image/product.set/#{pset.id}/image/100x100" class="card-img" style="margin:auto;"/>
+                                            </a>
+                                        </div>
+                                        <div class="col-sm-12 col-md-8">
+                                            <a data-toggle="collapse" data-parent="#pset-accordion" t-att-href="'#%s-pset-%s' % (prefix, pset.id)">
+                                                <div t-att-id="'#pset-base-%s' % pset.id" t-att-class="'col-md-10 oe_product_set_open' if opened == pset.id else 'col-md-10'" style="cursor: pointer;">
+                                                    <span t-esc="pset.display_name"/>
+                                                </div>
+                                            </a>
+                                            <!--Add buttons for manipulations -->
+                                        </div>
+                                        <div class="col-sm-12 col-md-2" groups="account.group_account_invoice">
+                                            <span class="text-right"><t t-esc="pset.amount_total" t-options="{'widget': 'monetary', 'display_currency': pset.currency_id}"/></span>
+                                        </div>
+                                        <div class="col-sm-12 col-md-2" groups="!account.group_account_invoice"/>
+                                    </div>
+                                    <div class="col-md-3 col-sm-12">
+<!--                                        <input name="product_set_id" t-att-value="pset.id" type="hidden"/>-->
+                                        <t t-if="prefix == 'edit'">
+                                            <div class="input-group">
+                                                <a t-attf-href="#" class="input-group-addon js_add_pset_cart_json hidden-xs">
+                                                    <i class="fa fa-minus"></i>
+                                                </a>
+                                                <input type="text" class="js_quantity form-control quantity" data-min="0" name="add_pset_qty" t-att-data-pset-id="pset.id" t-att-pset-data-row-id="'%s-%s' % (prefix, pset_data_row_id)" t-att-value="pset_qty"/>
+                                                <a t-attf-href="#" class="input-group-addon float_left js_add_pset_cart_json hidden-xs">
+                                                    <i class="fa fa-plus"></i>
+                                                </a>
+                                                <a class="input-group-addon o_prodset_add" t-att-data-mode="prefix" t-att-data-childs="'#%s-pset-%s' % (prefix, pset.id)" t-att-value="pset.id"><i class="fa fa-floppy-o"></i></a>
+                                            </div>
+                                        </t>
+                                        <t t-else="">
+                                            <div class="input-group">
+                                                <input type="text" class="js_quantity form-control quantity" data-min="0" name="add_pset_qty" t-att-data-pset-id="pset.id" t-att-pset-data-row-id="'%s-%s' % (prefix, pset_data_row_id)" t-att-value="pset_qty"/>
+                                                <a class="input-group-addon float_left o_prodset_del" t-att-data-mode="prefix" t-att-data-childs="'#%s-pset-%s' % (prefix, pset.id)" t-att-value="pset.id"><i class="fa fa-trash"></i></a>
+                                            </div>
+                                        </t>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="panel-collapse collapse" t-att-id="'%s-pset-%s' % (prefix, pset.id)">
+                                <t t-if="products_sets and products_sets.get(pset)">
+                                    <t t-set="pset_set_lines" t-value="products_sets[pset]"/>
+                                </t>
+                                <t t-else="">
+                                    <t t-set="pset_set_lines" t-value="pset.set_lines"/>
+                                </t>
+                                <div class="panel panel-default product-section">
+                                    <t t-foreach="pset_set_lines" t-as="prodline">
+                                        <t t-set="data_row_id" t-value="prodline.id"/>
+                                        <t t-if="'lot_id' in prodline._fields">
+                                            <t t-set="lot" t-value="prodline.lot_id"/>
+                                        </t>
+                                        <t t-else="">
+                                            <t t-set="lot" t-value="False"/>
+                                        </t>
+                                        <t t-set="product_id" t-value="prodline.product_id"/>
+                                        <t t-if="pset_products_qty and pset_products_qty.get(prodline.product_id)">
+                                            <t t-set="quantity" t-value="prodline.product_uom_qty"/>
+                                        </t>
+                                        <t t-if="prodline._name == 'sale.order.line'">
+                                            <t t-set="quantity" t-value="prodline.product_uom_qty"/>
+                                        </t>
+                                        <t t-if="prodline._name == 'product.set.line'">
+                                            <t t-set="quantity" t-value="prodline.quantity"/>
+                                        </t>
+                                        <t t-set="price_subtotal" t-value="prodline.price_subtotal"/>
+                                        <t t-set="price_unit" t-value="prodline.price_unit"/>
+                                        <t t-set="currency_id" t-value="prodline.currency_id"/>
+                                        <t t-set="set" t-value="prodline.product_set_id"/>
+                                       <div class="panel-body" style="padding: 10px 15px;">
+                                           <t t-call="sale_product_set_website_sale.products_item"/>
+                                       </div>
+                                    </t>
+                                </div>
+
+                            </div>
+                        </div>
+                    </t>
+                </div>
+            </section>
+            <t t-set="set" t-value="False"/>
+            <section class="products-section">
+                <div class="panel panel-default product-section">
+                    <t t-foreach="products" t-as="product">
+                        <t t-set="data_row_id" t-value="product_index+1"/>
+                        <t t-if="product._name in ['product.template', 'product.product']">
+                            <t t-set="product_id" t-value="product"/>
+                            <t t-set="quantity" t-value="1"/>
+                        </t>
+                        <t t-if="product._name == 'sale.order.line'">
+                            <t t-set="product_id" t-value="product.product_id"/>
+                            <t t-set="quantity" t-value="product.product_uom_qty"/>
+                        </t>
+                        <t t-if="'lot_id' in product._fields">
+                            <t t-set="lot" t-value="product.lot_id"/>
+                        </t>
+                        <t t-else="">
+                            <t t-set="lot" t-value="False"/>
+                        </t>
+<!--                        <t t-set="price_subtotal" t-value="product.price_unit"/>-->
+<!--                        <t t-set="price_unit" t-value="compute_currency(product.website_public_price)"/>-->
+                        <t t-set="currency_id" t-value="website.currency_id"/>
+                       <div class="panel-body" style="padding: 10px 15px;">
+                            <t t-call="sale_product_set_website_sale.products_item">
+                                <t t-set="show_publish" t-value="True"/>
+                            </t>
+                        </div>
+                    </t>
+                </div>
+            </section>
+        </div>
+    </template>
+
+    <template id="own_transcendent" name="Current choice sale order">
+        <div id="order">
+            <section class="container current-order-section">
+                <span id="current-order"></span>
+            </section>
+        </div>
+    </template>
+
+    <template id="own_orders" name="My opened sale orders">
+        <div id="transcendent">
+            <section class="container orders-section">
+                <span id="own-orders"></span>
+            </section>
+        </div>
+    </template>
+
+    <template id="portal_my_home" name="Sets My Portal">
+        <t t-set="my_details" t-value="True"/>
+        <div class="o_portal_my_home">
+            <div class="oe_structure"></div>
+            <h3 class="page-header">Your Documents</h3>
+            <ul class="o_portal_docs list-group">
+            </ul>
+        </div>
+        <div class="col-md-12 oe_structure"/>
+    </template>
+
+    <template id="portal_my_home_sale" name="Sets Portal My Home : sales entries" inherit_id="sale_product_set_website_sale.portal_my_home" priority="20">
+        <xpath expr="//ul[hasclass('o_portal_docs')]" position="inside">
+            <li t-if="quotation_count" class="list-group-item">
+                <span class="badge" t-esc="quotation_count"/>
+                <a href="/my/quotes">Quotations</a>
+            </li>
+            <li t-if="order_count" class="list-group-item">
+                <span class="badge" t-esc="order_count"/>
+                <a href="/my/orders">Sales Orders</a>
+            </li>
+        </xpath>
+    </template>
+
+    <template id="portal_my_orders" name="My Sales Orders">
+        <div id="orders" class="container js_sale">
+            <t t-if="not orders">
+                <p>There are currently no orders for your account.</p>
+            </t>
+            <div t-if="orders" class="panel panel-default">
+                <div class="table-responsive"><table class="table table-hover o_portal_my_doc_table">
+                    <thead>
+                      <tr class="active">
+                        <th>
+                          <span class='hidden-xs'>Sales Order #</span>
+                          <span class='visible-xs'>Ref.</span>
+                        </th>
+                        <th>Order Date</th>
+                        <th>Partner</th>
+                        <th>Partner contact</th>
+                        <th ></th>
+                        <th>Patient</th>
+                      </tr>
+                    </thead>
+                    <t t-foreach="orders" t-as="order">
+                        <tr>
+                            <td>
+                                <a class="js_orders" name="order_datas" t-att-name="'order-%s' % order.id" t-data-field-name="id" t-att-value="order.id"><t t-esc="order.name"/></a>
+                            </td>
+                            <td>
+                              <span t-field="order.date_order" t-options="{'widget': 'date'}"/>&amp;nbsp;
+                              <span class='hidden-xs' t-field="order.date_order" t-options="{'time_only': True}"/>
+                            </td>
+                            <td>
+                              <span t-field="order.partner_id"/>
+                            </td>
+                            <td>
+                              <span t-field="order.partner_contact_id"/>
+                            </td>
+                            <td>
+                                <t t-if="order.state == 'progress'">
+                                    <span class="label label-info"><i class="fa fa-fw fa-clock-o"></i><span class="hidden-xs"> Invoiced</span></span>
+                                </t>
+                                <t t-if="order.state in ['shipping_except','invoice_except']">
+                                    <span class="label label-danger"><i class="fa fa-fw fa-warning"></i><span class="hidden-xs"> Problem</span></span>
+                                </t>
+                                <t t-if="order.state == 'done'">
+                                    <span class="label label-success hidden-xs"><i class="fa fa-fw fa-check"></i><span class="hidden-xs"> Done</span></span>
+                                </t>
+                            </td>
+                            <td>
+                              <span t-field="order.partner_patient_id"/>
+                            </td>
+<!--                            <td><span t-field="order.amount_total" t-options='{"widget": "monetary", "display_currency": order.pricelist_id.currency_id}'/></td>-->
+                        </tr>
+                    </t>
+                </table></div>
+                <div t-if="pager_sale" class="o_portal_pager text-center">
+                  <t t-call="sale_product_set_website_sale.pager"/>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="upload_files" name="Upload files">
+        <t t-foreach="orders" t-as="order">
+            <div class="row" id="files">
+                <div class="col-md-12 col-xs-12" name="filesholder"></div>
+                <div class="col-md-offset-5 col-sm-offset-4 col-sm-8 col-md-7 col.xs-12" style="margin-top:30px;">
+                    <form action="/shop/sets/uploaded" method="post" class="s_website_form form-horizontal container-fluid mt32" enctype="multipart/form-data" id="file_upload_form">
+                        <div t-attf-class="form-group">
+                            <div class="col-md-7 col-sm-8">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <input type="hidden" name="sale_order_id" t-att-value="order.id"/>
+                                <input type="file" name="attachment" class="file" multiple="true" data-show-upload="true" data-show-caption="true" lass="file" data-show-preview="true" id="order.id"/>
+                                <button type="submit" name="Upload" style="margin-top:20px;" class="fa fa-upload">
+                                    Upload
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_order_page" name="Sales Order">
+        <div id="order" class="container js_sale" style="padding-left: 15px; padding-right: 15px;">
+            <t t-if="not order">
+                <p>Your not open order.</p>
+            </t>
+            <t t-set="sales_order" t-value="order"/> <!-- rename to ensure breadcrumb compatibility (differentiate with purchase orders) -->
+            <t t-set="invoices" t-value="[i for i in order.invoice_ids if i.state not in ['draft', 'cancel']]"/>
+            <t t-set="invoices_amount" t-value="sum(i.amount_total for i in invoices)"/>
+            <div id="optional_placeholder"></div>
+                <div class="panel panel-default" t-if="order">
+                <div class="panel-heading">
+                  <div class="row">
+                    <div class="col-md-6 col-xs-9 col-sm-9">
+                        <h4>
+                            <t t-call='portal.record_pager'/>
+                            <t t-if="order.state in ('sent', 'cancel')">Quotation</t>
+                            <t t-else="">Order</t>
+                            <span t-esc="order.name"/>
+                            <t t-if="order.state == 'cancel'">
+                                <span class="label label-default"><i class="fa fa-fw fa-remove"/> Cancelled</span>
+                            </t>
+                            <t t-if="order.state == 'done'">
+                                <span class="label label-success"><i class="fa fa-fw fa-check" /> Done</span>
+                            </t>
+                        </h4>
+                    </div>
+                    <div class="col-md-6 col-sm-3 col-xs-3 hidden-print" id="o_portal_order_actions">
+                        <t t-if="order.state == 'sent' and portal_confirmation == 'sign'" name="portal_confirmation_sign">
+                            <a class="btn btn-primary ml8 pull-right" href="#portal_sign">
+                                <i class="fa fa-arrow-circle-right"/> Accept &amp; Sign
+                            </a>
+                        </t>
+                        <t t-if="order.state == 'sale' and portal_confirmation == 'sign'">
+                            <a class="btn btn-success ml8 pull-right" disabled="disabled"
+                                t-attf-title="Order signed on #{order.confirmation_date} by #{order.partner_id.name}">
+                                <i class="fa fa-check-circle"/> Signed
+                            </a>
+                        </t>
+                        <a target="_blank" t-att-href="'/my/orders/pdf/%s?%s' % (order.id, keep_query())" class="ml8 pull-right mt4 mr8" title="Download">
+                            <i class="fa fa-download fa-2x" aria-hidden="true"/>
+                        </a>
+                    </div>
+                  </div>
+                </div>
+                <div class="panel-body" style="padding-left: 15px; padding-right: 15px;">
+                  <t t-if="error or warning" t-call="sale.portal_order_error"/>
+                  <t t-if="success and (not error and not warning)" t-call="sale.portal_order_success"/>
+                  <div class="mb8">
+                      <strong>Date:</strong> <span t-field="order.create_date" t-options='{"widget": "date"}'/>
+                  </div>
+                  <div class="mb8" t-if="order.validity_date">
+                      <strong>Expiration Date:</strong> <span t-field="order.validity_date" t-options='{"widget": "date"}'/>
+                  </div>
+                  <div class='row'>
+                    <div class="col-md-6">
+                        <div>
+                            <strong>Partner contact</strong>
+                        </div>
+                        <div>
+                            <address t-field="order.partner_contact_id" t-options='{"widget": "contact", "fields": ["name"], "no_marker": True}'/>
+                        </div>
+                      <div>
+                        <strong>Invoicing Address</strong>
+                      </div>
+                      <div>
+                        <address t-field="order.partner_invoice_id" t-options='{"widget": "contact", "fields": ["address", "name"], "no_marker": True}'/>
+                      </div>
+                      <t t-if="invoices">
+                        <div>
+                          <strong>Invoices</strong>
+                        </div>
+                        <div>
+                          <t t-foreach="invoices" t-as="i">
+                            <t t-set="report_url" t-value="'/my/invoices/pdf/%s?%s' % (i.id, 'access_token=%s' % i.access_token if access_token else '')"/>
+                            <div>
+                              <a t-att-href="report_url"><span class="fa fa-download"/></a>
+                              <a t-att-href="report_url"><span t-esc="i.number"/></a>
+                              <span class="text-muted" t-field="i.date_invoice"/>
+                              <t t-if="i.state == 'paid'">
+                                <span class="label label-success orders_label_text_align"><i class="fa fa-fw fa-check"/> Paid</span>
+                              </t>
+                              <t t-if="i.state != 'paid'">
+                                <span class="label label-info orders_label_text_align"><i class="fa fa-fw fa-clock-o"/> Waiting</span>
+                              </t>
+                            </div>
+                          </t>
+                        </div>
+                      </t>
+                    </div>
+                    <div id="shipping_address" class="col-md-6" groups="sale.group_delivery_invoice_address">
+                      <div>
+                        <strong>Shipping Address</strong>
+                      </div>
+                      <div>
+                        <address t-field="order.partner_shipping_id" t-options='{"widget": "contact", "fields": ["address", "name"], "no_marker": True}'/>
+                      </div>
+                        <t t-if="order.picking_ids">
+                            <div>
+                              <strong>Delivery Orders</strong>
+                            </div>
+                            <div>
+                              <t t-foreach="order.picking_ids.filtered(lambda picking: picking.picking_type_id.code != 'internal')" t-as="i">
+                                <t t-set="report_url" t-value="'/my/picking/pdf/%s?%s' % (i.id, keep_query())"/>
+                                <div id='picking_info'>
+                                  <a target="_blank" t-att-href="report_url"><span class="fa fa-download"/></a>
+                                  <a target="_blank" t-att-href="report_url"><span t-field="i.name"/></a>
+                                  <span class="text-muted" t-field="i.date" t-options='{"widget": "date"}'/>
+                                  <t t-if="i.state == 'done'">
+                                    <span class="label label-success label-text-align"><i class="fa fa-fw fa-truck"/> Shipped</span>
+                                  </t>
+                                  <t t-if="i.state == 'partially_available'">
+                                    <span class="label label-warning label-text-align"><i class="fa fa-fw fa-clock-o"/> Partially Available</span>
+                                  </t>
+                                  <t t-if="i.state == 'cancel'">
+                                    <span class="label label-danger label-text-align"><i class="fa fa-fw fa-times"/> Cancelled</span>
+                                  </t>
+                                  <t t-if="i.state in ['draft', 'waiting', 'confirmed', 'assigned']">
+                                    <span class="label label-info label-text-align"><i class="fa fa-fw fa-clock-o"/> Preparation</span>
+                                  </t>
+                                </div>
+                              </t>
+                            </div>
+                        </t>
+                    </div>
+                  </div>
+
+                  <hr/>
+
+                  <div class="row">
+                    <div class="col-md-6">
+                      <strong>Product</strong>
+                    </div>
+                    <div class="col-md-2">
+                      <strong>Lot</strong>
+                    </div>
+<!--                    <div class="hidden-sm hidden-xs col-md-2 text-right" t-if="order.use_price_unit">-->
+<!--                      <strong>Unit Price</strong>-->
+<!--                    </div>-->
+                    <div class="hidden-sm hidden-xs col-md-2 text-right" t-if="order.use_product_uom_qty">
+                      <strong>Quantity</strong>
+                    </div>
+                    <div class="hidden-sm hidden-xs col-md-2 text-right" t-if="order.use_price_subtotal">
+                      <strong>Subtotal</strong>
+                    </div>
+                  </div>
+                  <t t-foreach="order.order_line" t-as="ol">
+                    <div class="row orders_vertical_align">
+                        <div t-if="not request.env.user._is_public()" class="visible-lg col-lg-1 text-center">
+                          <span t-field="ol.product_image" t-options="{'widget': 'image', 'class': 'img-rounded', 'style':'width: 48px;height:48px'}" />
+                        </div>
+                        <div id='product_name' class="col-lg-4 col-sm-6 col-xs-3">
+                          <span t-esc="ol.product_id.name"/>
+                        </div>
+                        <div id='product_lot' class="col-lg-4 col-sm-6 col-xs-3">
+                          <span t-esc="ol.lot_id.name"/>
+                        </div>
+                        <div t-if="request.env.user._is_public()" class="visible-lg col-lg-1 text-center" /> <!-- Just for alignment -->
+<!--                      <div class="col-xs-3 text-right" t-if="order.use_price_unit">-->
+<!--                        <span t-field="ol.price_unit" t-options='{"widget": "monetary", "display_currency": order.pricelist_id.currency_id}'/>-->
+<!--                      </div>-->
+                      <div class="col-xs-2 text-right" t-if="order.use_product_uom_qty">
+                        <t t-if="ol._name == 'sale.order.line'">
+                          <span t-esc="ol.product_uom_qty"/>
+                        </t>
+                        <t t-if="ol._name == 'account.invoice.line'">
+                          <span t-esc="ol.quantity"/>
+                        </t>
+                      </div>
+<!--                      <div class="col-sm-2 col-xs-4 text-right" t-if="order.use_price_subtotal">-->
+<!--                        <span t-field="ol.price_subtotal" t-options='{"widget": "monetary", "display_currency": order.pricelist_id.currency_id}'/>-->
+<!--                      </div>-->
+                    </div>
+                  </t>
+
+                  <hr/>
+
+                  <div class="row">
+                    <div class="col-md-6">
+                      <div>
+                        <strong>Contact</strong>
+                      </div>
+                      <div t-field="order.user_id.partner_id" t-options='{"widget": "contact", "fields": ["email", "phone"]}'/>
+                      <br/>
+                    </div>
+                    <div class="col-md-6" t-if="order.use_price_subtotal">
+                      <div class="row mb4">
+                          <div class="col-md-9 col-xs-8 text-right">
+                            <strong>Subtotal</strong>
+                          </div>
+                          <div class="col-md-3 col-xs-4 text-right">
+                            <strong>
+                                <span t-field="order.amount_untaxed" t-options='{"widget": "monetary", "display_currency": order.pricelist_id.currency_id}'/>
+                            </strong>
+                          </div>
+                      </div>
+<!--                      <div class="row mb4">-->
+<!--                        <t t-set="tax_groups" t-value="order._get_tax_amount_by_group()"/>-->
+<!--                        <t t-foreach="tax_groups" t-as="amount_by_group">-->
+<!--                            <t t-if="len(tax_groups) == 1 and order.amount_untaxed == amount_by_group[2]">-->
+<!--                                <div class="col-md-9 col-xs-8 text-right"><span t-esc="amount_by_group[0]"/></div>-->
+<!--                                <div class="col-md-3 col-xs-4 text-right">-->
+<!--                                    <span t-esc="amount_by_group[1]"-->
+<!--                                        t-options='{"widget": "monetary", "display_currency": order.pricelist_id.currency_id}'/>-->
+<!--                                </div>-->
+<!--                            </t>-->
+<!--                            <t t-else ="">-->
+<!--                                <div class="col-md-9 col-xs-8 text-right">-->
+<!--                                    <span t-esc="amount_by_group[0]"/>-->
+<!--                                    <span>&amp;nbsp;<span>on</span>&amp;nbsp;<t t-esc="amount_by_group[2]" t-options='{"widget": "monetary", "display_currency": order.pricelist_id.currency_id}'/></span>-->
+<!--                                </div>-->
+<!--                                <div class="col-md-3 col-xs-4 text-right">-->
+<!--                                    <span t-esc="amount_by_group[1]"-->
+<!--                                        t-options='{"widget": "monetary", "display_currency": order.pricelist_id.currency_id}'/>-->
+<!--                                </div>-->
+<!--                            </t>-->
+<!--                        </t>-->
+<!--                      </div>-->
+<!--                      <div class="row">-->
+<!--                        <div class="col-md-9 col-xs-8 text-right">-->
+<!--                          <strong>Total</strong>-->
+<!--                        </div>-->
+<!--                        <div class="col-md-3 col-xs-4 text-right">-->
+<!--                          <strong><span t-field="order.amount_total" t-options='{"widget": "monetary", "display_currency": order.pricelist_id.currency_id}'/></strong>-->
+<!--                        </div>-->
+<!--                      </div>-->
+                    </div>
+                  </div>
+                </div>
+                <div class="panel-body" style="padding-left: 15px; padding-right: 15px;">
+                    <div class="row" t-if="order.state == 'sent' and portal_confirmation == 'sign'" id="portal_sign">
+                        <div class="col-md-offset-3 col-md-6">
+                            <h4>Accept &amp; Sign</h4>
+                            <t t-call="portal.portal_signature">
+                                <t t-set="object" t-value="order"/>
+                                <t t-set="partner_name" t-value="order.partner_id.name"/>
+                                <t t-set="callUrl" t-value="'/my/quotes/accept'"/>
+                                <t t-set="signLabel" t-value="'Accept Order'"/>
+                                <t t-set="accessToken" t-value="order.access_token"/>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+              </div>
+            <div class="oe_structure mb32"/>
+        </div>
     </template>
 
     <template id="prodset_modal" name="Edit Product Set">

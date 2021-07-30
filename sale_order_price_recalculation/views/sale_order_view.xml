@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_order_stock_form" model="ir.ui.view">
+        <field name="name">sale.order.form</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale_product_set.view_order_stock_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='buttons_sale']" position="inside">
+                <button name="recalculate_prices"
+                        string="Recalculate prices"
+                        attrs="{'invisible': [('state', 'not in', ['draft', 'sent'])]}"
+                        type="object" class="btn btn-sm btn-default oe_highlight"/>
+                <button name="recalculate_names"
+                        string="Reset descriptions"
+                        attrs="{'invisible': [('state', 'not in', ['draft', 'sent'])]}"
+                        type="object" class="btn btn-sm btn-default oe_highlight"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

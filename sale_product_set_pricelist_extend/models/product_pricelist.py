@@ -54,10 +54,4 @@ class Pricelist(models.Model):
                 pricelist.applied_on = '0_product_variant'
                 pricelist.categ_id = False
                 pricelist.product_tmpl_id = False
-
-
-class PricelistItem(models.Model):
-    _inherit = "product.pricelist.item"
-
-    product_set_id = fields.Many2one('product.set', string='Product Set')
-
+            pricelist._onchange_product()

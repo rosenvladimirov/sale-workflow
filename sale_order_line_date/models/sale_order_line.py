@@ -15,6 +15,7 @@ class SaleOrderLineDate(models.Model):
     product_uom_qty = fields.Float(string='Quantity', digits=dp.get_precision('Product Unit of Measure'), required=True, default=1.0)
     note = fields.Text("Note", translate=True)
     name = fields.Char('Customer reference')
+    separate = fields.Boolean('Separate picking')
 
     @api.depends('requested_date', 'name')
     def name_get(self):
@@ -37,3 +38,14 @@ class SaleOrderLine(models.Model):
     def _compute_has_customer_rdate(self):
         for record in self:
             record.has_customer_rdate = len([x.id for x in record.requested_date_ids]) > 0
+
+    @api.multi
+    def _prepare_procurement_values(self, group_id=False):
+        vals = super(SaleOrderLine, self).\
+            _prepare_procurement_values(group_id)
+        if self.requested_date_ids and self.requested_date_ids.filtered(lambda r: r.separate):
+            # (4, self.requested_date_ids.filtered(lambda r: r.separate).ids)
+            requested_date_ids = self.requested_date_ids.filtered(lambda r: r.separate)
+            vals.update({'date_planned': requested_date_ids[0].date_confirmed,
+                         'requested_date_id': requested_date_ids[0].id})
+        return vals

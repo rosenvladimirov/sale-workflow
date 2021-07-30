@@ -8,7 +8,7 @@
         <field name="arch" type="xml">
             <xpath expr="//notebook" position="inside">
                 <page name="products" string="Price list">
-                    <field name="pricelist_item_ids" attrs="{'invisible': [('id', '=', False)]}" context="{'default_product_set_id': id, 'default_company_id': company_id, 'default_pricelist_id': pricelist_id}">
+                    <field name="pricelist_item_ids" attrs="{'invisible': [('id', '=', False)]}" domain="[('pricelist_id.active', '=', True)]" context="{'default_product_set_id': id, 'default_company_id': company_id, 'default_pricelist_id': pricelist_id}">
                         <tree string="Pricelist Items" editable="bottom">
                             <field name="pricelist_id" string="Pricelist" required='1'/>
                             <field name="product_tmpl_id"/>

@@ -1,13 +1,13 @@
 # Translation of Odoo Server.
 # This file contains the translation of the following modules:
-#	* product_gmdn
+#	* sale_product_set_gmdn
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 11.0+e-20190105\n"
+"Project-Id-Version: Odoo Server 11.0+e-20190711\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2019-03-08 22:37+0000\n"
-"PO-Revision-Date: 2019-03-08 22:37+0000\n"
+"POT-Creation-Date: 2019-10-12 18:34+0000\n"
+"PO-Revision-Date: 2019-10-12 18:34+0000\n"
 "Last-Translator: <>\n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -15,31 +15,23 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: \n"
 
-#. module: product_gmdn
-#: model:ir.model.fields,field_description:product_gmdn.field_product_product_gmdn
-#: model:ir.model.fields,field_description:product_gmdn.field_product_product_gmdn_variant
-#: model:ir.model.fields,field_description:product_gmdn.field_product_template_gmdn
-msgid "Global Medical Device Nomenclature (GMDN)"
+#. module: sale_product_set_gmdn
+#: model:ir.ui.view,arch_db:sale_product_set_gmdn.report_invoice_document_with_sets_gmdn
+msgid "<br/>(<span>GMDN: </span>"
+msgstr "<br/>(<span>GMDN: </span>"
+
+#. module: sale_product_set_gmdn
+#: model:ir.model.fields,field_description:sale_product_set_gmdn.field_product_set_gmdn
+msgid "GMDN"
 msgstr "GMDN"
 
-#. module: product_gmdn
-#: model:ir.model.fields,help:product_gmdn.field_product_product_gmdn_variant
-msgid "Plase fill the Medical GDMN code"
-msgstr "Plase fill the Medical GDMN code"
+#. module: sale_product_set_gmdn
+#: model:ir.model.fields,help:sale_product_set_gmdn.field_product_set_gmdn
+msgid "Plase fill the GMDN"
+msgstr "Plase fill the GMDN"
 
-#. module: product_gmdn
-#: model:ir.model.fields,help:product_gmdn.field_product_product_gmdn
-#: model:ir.model.fields,help:product_gmdn.field_product_template_gmdn
-msgid "Plase fill the Medical GMDN code"
-msgstr "Plase fill the Medical GMDN code"
-
-#. module: product_gmdn
-#: model:ir.model,name:product_gmdn.model_product_product
-msgid "Product"
-msgstr "Προϊόν"
-
-#. module: product_gmdn
-#: model:ir.model,name:product_gmdn.model_product_template
-msgid "Product Template (Multi-Company)"
-msgstr "Product Template (Multi-Company)"
+#. module: sale_product_set_gmdn
+#: model:ir.model,name:sale_product_set_gmdn.model_product_set
+msgid "Product set"
+msgstr "ΣΕΤ Προϊόντων"
 

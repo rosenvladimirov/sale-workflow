@@ -20,8 +20,8 @@ class ProductPricelistPrint(models.TransientModel):
     show_set_detals = fields.Boolean()
 
     @api.model
-    def default_get(self, fields):
-        res = super(ProductPricelistPrint, self).default_get(fields)
+    def default_get(self, fields_list):
+        res = super(ProductPricelistPrint, self).default_get(fields_list)
         if self.env.context.get('from_pricelist_id'):
             active_ids = self.env.context.get('from_pricelist_id') or self.env.context.get('active_ids', [])
             items = self.env['product.pricelist.item'].browse(active_ids)
