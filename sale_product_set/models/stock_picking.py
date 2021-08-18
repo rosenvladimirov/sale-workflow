@@ -36,30 +36,35 @@ class Picking(models.Model):
             if sets_line:
                 record.sets_line = sets_line
 
-    def prepare_stock_move_line_pset_data(self, picking_id, set_lines, quantity, set):
+    def prepare_stock_move_line_pset_data(self, picking_id, set_lines, quantity, set, split_sets=False):
         res = []
         res_stock_move_line = {}
+        set_quantity = 1
         if not self._context.get('force_validate'):
             picking_type_lots = (self.picking_type_id.use_create_lots or self.picking_type_id.use_existing_lots)
             for line in set_lines:
-                #move = self.prepare_stock_move_pset_data(picking_id, line, line.quantity*quantity)
-                stock_move_line = self.env['stock.move.line'].new({
-                    'picking_id': picking_id,
-                    'product_id': line.product_id.id,
-                    'product_uom_qty': line.quantity*quantity,
-                    'ordered_qty': line.quantity*quantity,
-                    'product_uom_id': line.product_id.uom_id.id,
-                    'location_id': self.location_id.id,
-                    'location_dest_id': self.location_dest_id.id,
-                    'date': fields.datetime.now(),
-                    'product_set_id': set.id,
-                })
-                if not res_stock_move_line.get(line.product_id):
-                    res_stock_move_line[line.product_id] = []
-                res_stock_move_line[line.product_id].append((0, 0, stock_move_line._convert_to_write(stock_move_line._cache)))
-                #move['move_line_ids'] = (0, 0, stock_move_line._convert_to_write(stock_move_line._cache)),
-                #res.append((0, 0, move._convert_to_write(move._cache)))
-                #_logger.info("TEST BEFORE %s" % move['move_line_ids'])
+                if split_sets:
+                    set_quantity = line.quantity*quantity
+                for line_qty in range(0, int(set_quantity)):
+                    stock_move_line = self.env['stock.move.line'].new({
+                        'picking_id': picking_id,
+                        'product_id': line.product_id.id,
+                        # 'product_uom_qty': line.quantity*quantity,
+                        # 'ordered_qty': line.quantity*quantity,
+                        'product_uom_qty': split_sets and 1.0 or line.quantity*quantity,
+                        'ordered_qty': split_sets and 1.0 or line.quantity*quantity,
+                        'product_uom_id': line.product_id.uom_id.id,
+                        'location_id': self.location_id.id,
+                        'location_dest_id': self.location_dest_id.id,
+                        'date': fields.datetime.now(),
+                        'product_set_id': set.id,
+                    })
+                    if not res_stock_move_line.get(line.product_id):
+                        res_stock_move_line[line.product_id] = []
+                    res_stock_move_line[line.product_id].append((0, 0, stock_move_line._convert_to_write(stock_move_line._cache)))
+                    #move['move_line_ids'] = (0, 0, stock_move_line._convert_to_write(stock_move_line._cache)),
+                    #res.append((0, 0, move._convert_to_write(move._cache)))
+                    #_logger.info("TEST BEFORE %s" % move['move_line_ids'])
         for key, psets in groupby(set_lines, lambda l: l.product_set_id):
             #_logger.info("LINES %s:%s:%s:%s" % (lines, qty, set_lines, product))
             for product, lines in groupby(psets, lambda l: l.product_id):
@@ -79,8 +84,8 @@ class Picking(models.Model):
         stock_move = self.env['stock.move'].new({
             'picking_id': picking_id,
             'name': name,
-            'product_set_id': set.id,
-            #'origin': oring,
+            # 'product_set_id': set.id,
+            # 'origin': oring,
             'location_id': self.location_id.id,
             'location_dest_id': self.location_dest_id.id,
             'product_id': product.id,
@@ -243,6 +248,7 @@ class Picking(models.Model):
                         'pset': category and category or False,
                         'codes': False,
                     })
+                    _logger.info("PSET %s" % pset.get(category))
                 # _logger.info("Category %s" % report_pages_sets)
                 return report_pages_sets
             else:

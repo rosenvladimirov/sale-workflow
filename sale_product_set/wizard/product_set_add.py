@@ -223,7 +223,9 @@ class ProductSetAdd(models.TransientModel):
         picking = picking.sudo()
         #for set in self.product_set_id:
             #for set_line in self.set_lines:
-        picking.move_lines = picking.with_context(dict(self._context, force_validate=False, do_not_unreserve=True)).prepare_stock_move_line_pset_data(picking_id, self.set_lines, self.quantity, self.product_set_id)
+        picking.move_lines = picking.with_context(dict(self._context, force_validate=False, do_not_unreserve=True)).\
+            prepare_stock_move_line_pset_data(picking_id, self.set_lines, self.quantity, self.product_set_id,
+                                              split_sets=self.split_sets)
         picking.action_confirm()
         picking.action_assign()
 

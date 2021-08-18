@@ -250,7 +250,7 @@ class ProductSet(models.Model):
             elif line._name == 'sale.order.line':
                 qty = line.product_uom_qty
             elif line._name == 'stock.move.line':
-                qty = line.ordered_qty
+                qty = line.ordered_qty != 0 and line.ordered_qty or line.qty_done
             return qty
 
         psst = {}
