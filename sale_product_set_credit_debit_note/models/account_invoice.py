@@ -52,7 +52,7 @@ class AccountInvoice(models.Model):
                                                              lambda l: l.product_id):
                             if not single_amount_refunds.get(group_set):
                                 single_amount_refunds[group_set] = {}
-                            single_amount_refunds[group] = sum([x.price_subtotal for x in group_lines])
+                            single_amount_refunds[group_set][group] = sum([x.price_subtotal for x in group_lines])
                             single_amounts += single_amount_refunds[group_set][group]
                             bundle = "%s-%s" % (group_set.id, group.id)
                             if bundle not in groups:
