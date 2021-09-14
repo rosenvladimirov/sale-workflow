@@ -116,7 +116,17 @@
         <field name="context">{'search_my_int_transfer_filter': True}</field>
         <field name="search_view_id" ref="sale.view_sales_order_filter"/>
     </record>
-
+    <record id="view_order_tree_internal_picking" model="ir.ui.view">
+        <field name="name">sale.order.tree</field>
+        <field name="model">sale.order</field>
+        <field name="priority">2</field>
+        <field name="inherit_id" ref="sale.view_order_tree"/>
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field name="stock_int_picking_ids" widget="many2many_tags" options="{'color_field': 'color', 'field_color':'color', 'colors': {10: 'green', 1: 'red'}}"/>
+            </field>
+        </field>
+    </record>
     <menuitem id="menu_sale_order"
         name="Orders liks with Int. transfers"
         action="action_transfers_orders"
