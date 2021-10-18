@@ -135,7 +135,7 @@
     <record id="view_order_form" model="ir.ui.view">
         <field name="name">sale.order.form</field>
         <field name="model">sale.order</field>
-        <field name="inherit_id" ref="report_theming_properties.view_order_form"/>
+        <field name="inherit_id" ref="report_theming.view_order_form"/>
         <field name="arch" type="xml">
             <xpath expr="//notebook/page[@name='print_properties']/group/group" position="inside">
                 <field name="print_sets"/>

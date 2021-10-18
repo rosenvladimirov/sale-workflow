@@ -30,7 +30,7 @@
         <record id="invoice_sets_form_print" model="ir.ui.view">
             <field name="name">account.invoice.sets.print.form</field>
             <field name="model">account.invoice</field>
-            <field name="inherit_id" ref="report_theming_properties.invoice_theming_form"/>
+            <field name="inherit_id" ref="report_theming.invoice_theming_form"/>
             <field name="arch" type="xml">
                 <xpath expr="//notebook/page[@name='print_properties']/group/group" position="inside">
                     <field name="print_sets"/>
