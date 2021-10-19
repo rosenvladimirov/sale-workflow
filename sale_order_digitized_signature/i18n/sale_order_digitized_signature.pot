@@ -4,8 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 11.0\n"
+"Project-Id-Version: Odoo Server 11.0+e-20191023\n"
 "Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2021-04-21 14:03+0000\n"
+"PO-Revision-Date: 2021-04-21 14:03+0000\n"
 "Last-Translator: <>\n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -14,17 +16,138 @@ msgstr ""
 "Plural-Forms: \n"
 
 #. module: sale_order_digitized_signature
-#: model:ir.ui.view,arch_db:sale_order_digitized_signature.report_saleorder_document
-msgid "<strong>Customer acceptance:</strong>"
+#: model:ir.ui.view,arch_db:sale_order_digitized_signature.view_order_form_sign
+msgid "Add set in sale order line"
+msgstr ""
+
+#. module: sale_order_digitized_signature
+#: model:ir.ui.view,arch_db:sale_order_digitized_signature.view_order_form_sign
+msgid "Cancel"
+msgstr ""
+
+#. module: sale_order_digitized_signature
+#: model:ir.model.fields,field_description:sale_order_digitized_signature.field_sale_order_sign_report_sign
+msgid "Choice report"
+msgstr ""
+
+#. module: sale_order_digitized_signature
+#: model:ir.model.fields,field_description:sale_order_digitized_signature.field_sale_order_sign_create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: sale_order_digitized_signature
+#: model:ir.model.fields,field_description:sale_order_digitized_signature.field_sale_order_sign_create_date
+msgid "Created on"
 msgstr ""
 
 #. module: sale_order_digitized_signature
 #: model:ir.model.fields,field_description:sale_order_digitized_signature.field_sale_order_customer_signature
+#: model:ir.model.fields,field_description:sale_order_digitized_signature.field_sale_order_sign_customer_signature
 msgid "Customer acceptance"
+msgstr ""
+
+#. module: sale_order_digitized_signature
+#: model:ir.model.fields,field_description:sale_order_digitized_signature.field_sale_order_sign_customer_sign
+msgid "Customer sign"
+msgstr ""
+
+#. module: sale_order_digitized_signature
+#: model:ir.model.fields,field_description:sale_order_digitized_signature.field_sale_order_sign_display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: sale_order_digitized_signature
+#: model:ir.model.fields,field_description:sale_order_digitized_signature.field_sale_order_sign_id
+msgid "ID"
+msgstr ""
+
+#. module: sale_order_digitized_signature
+#: selection:sale.order.sign,state:0
+msgid "Invoice"
+msgstr ""
+
+#. module: sale_order_digitized_signature
+#: model:ir.model.fields,field_description:sale_order_digitized_signature.field_sale_order_sign___last_update
+msgid "Last Modified on"
+msgstr ""
+
+#. module: sale_order_digitized_signature
+#: model:ir.model.fields,field_description:sale_order_digitized_signature.field_sale_order_sign_write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: sale_order_digitized_signature
+#: model:ir.model.fields,field_description:sale_order_digitized_signature.field_sale_order_sign_write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: sale_order_digitized_signature
+#: model:ir.model.fields,field_description:sale_order_digitized_signature.field_sale_order_sign_model_type
+msgid "Model"
+msgstr ""
+
+#. module: sale_order_digitized_signature
+#: model:ir.model.fields,field_description:sale_order_digitized_signature.field_sale_order_sign_model
+msgid "Model Name"
+msgstr ""
+
+#. module: sale_order_digitized_signature
+#: model:ir.ui.view,arch_db:sale_order_digitized_signature.view_order_form_sign
+msgid "Print"
 msgstr ""
 
 #. module: sale_order_digitized_signature
 #: model:ir.model,name:sale_order_digitized_signature.model_sale_order
 msgid "Quotation"
+msgstr ""
+
+#. module: sale_order_digitized_signature
+#: selection:sale.order.sign,state:0
+msgid "Sale order"
+msgstr ""
+
+#. module: sale_order_digitized_signature
+#: model:ir.ui.view,arch_db:sale_order_digitized_signature.view_order_form_sign
+msgid "Save"
+msgstr ""
+
+#. module: sale_order_digitized_signature
+#: model:ir.ui.view,arch_db:sale_order_digitized_signature.view_order_form_signature
+msgid "Sign Order"
+msgstr ""
+
+#. module: sale_order_digitized_signature
+#: model:ir.actions.act_window,name:sale_order_digitized_signature.act_open_wizard_order_form_sign
+msgid "Sign sale order"
+msgstr ""
+
+#. module: sale_order_digitized_signature
+#: model:ir.model.fields,field_description:sale_order_digitized_signature.field_sale_order_sign_picking_id
+msgid "Sing Picking"
+msgstr ""
+
+#. module: sale_order_digitized_signature
+#: model:ir.model.fields,field_description:sale_order_digitized_signature.field_sale_order_sign_invoice_ids
+msgid "Sing invoice"
+msgstr ""
+
+#. module: sale_order_digitized_signature
+#: model:ir.model.fields,field_description:sale_order_digitized_signature.field_sale_order_sign_order_id
+msgid "Sing order"
+msgstr ""
+
+#. module: sale_order_digitized_signature
+#: selection:sale.order.sign,state:0
+msgid "Stock picking"
+msgstr ""
+
+#. module: sale_order_digitized_signature
+#: model:ir.model.fields,field_description:sale_order_digitized_signature.field_sale_order_sign_state
+msgid "Type form"
+msgstr ""
+
+#. module: sale_order_digitized_signature
+#: model:ir.model,name:sale_order_digitized_signature.model_sale_order_sign
+msgid "Wizard model to sing ready document"
 msgstr ""
 
