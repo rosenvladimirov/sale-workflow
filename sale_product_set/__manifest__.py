@@ -22,6 +22,7 @@
         'product',
         'purchase',
         'stock',
+        'stock_picking_buttons',
         #'product_pricelist_extend', moved in sale_product_set_pricelist_extend
         'report_theming',
         'sale_order_digitized_signature',
