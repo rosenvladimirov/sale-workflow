@@ -19,7 +19,7 @@
     "installable": True,
     "depends": [
         "sale",
-        "sale_product_set",
+        "sale_purchase_orders_buttons",
     ],
     "data": [
         "views/sale_order_view.xml",
