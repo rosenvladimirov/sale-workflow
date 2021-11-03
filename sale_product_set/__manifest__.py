@@ -26,6 +26,7 @@
         #'product_pricelist_extend', moved in sale_product_set_pricelist_extend
         'report_theming',
         'sale_order_digitized_signature',
+        'sale_purchase_orders_buttons',
     ],
     'data': [
         'data/product_set_data.xml',
