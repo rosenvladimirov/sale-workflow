@@ -32,7 +32,7 @@
             <field name="model">account.invoice</field>
             <field name="inherit_id" ref="report_theming.invoice_theming_form"/>
             <field name="arch" type="xml">
-                <xpath expr="//notebook/page[@name='print_properties']/group" position="inside">
+                <xpath expr="//notebook/page[@name='print_properties']/group/group" position="inside">
                     <field name="print_sets"/>
                 </xpath>
             </field>
