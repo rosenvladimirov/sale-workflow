@@ -2,14 +2,11 @@
 <odoo>
     <record model="ir.ui.view" id="sale_manage_variant_form">
         <field name="model">sale.manage.variant</field>
+        <field name="inherit_id" ref="sale_order_variant_mgmt.sale_manage_variant_form" />
         <field name="arch" type="xml">
-            <form string="Manage Product Variants">
-                <group>
-                    <field name="product_tmpl_id" position="after">
-                        <field name="requested_date_ids" widget="many2many_tags"/>
-                    </field>
-                </group>
+            <field name="product_tmpl_id" position="after">
+                <field name="requested_date_ids" widget="many2many_tags"/>
+            </field>
         </field>
     </record>
-
 </odoo>
