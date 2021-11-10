@@ -34,16 +34,25 @@ class SaleOrder(models.Model):
                 vals['message_follower_ids'] = False
             #_logger.info("Messages %s" % vals['message_follower_ids'])
         res = super(SaleOrder, self).create(vals)
-        channel = mail_channel_obj.sudo().channel_get_extend(list(set([res.user_id.partner_id and res.user_id.partner_id.id or res.company_id.partner_id.id, res.partner_contact_id.name and res.partner_contact_id.id or res.company_id.partner_id.id])))
+        channel = mail_channel_obj.sudo().channel_get_extend(list(
+            {res.user_id.partner_id and res.user_id.partner_id.id or res.company_id.partner_id.id,
+             res.partner_contact_id.name and res.partner_contact_id.id or res.company_id.partner_id.id}))
         mail_channel = mail_channel_obj.sudo().browse(channel['id'])
         if mail_channel:
             message_content = _('Created a new sale order: %s') % res.name
-            mail_channel.with_context(mail_create_nosubscribe=True).message_post(author_id=res.partner_contact_id.id, email_from=False, body=message_content, message_type='comment', subtype='mail.mt_comment', content_subtype='plaintext')
+            mail_channel.with_context(mail_create_nosubscribe=True).message_post(
+                author_id=res.partner_contact_id.id,
+                email_from=False,
+                body=message_content,
+                message_type='comment',
+                subtype='mail.mt_comment',
+                content_subtype='plaintext')
         return res
 
     @api.multi
     def write(self, values):
-        if 'partner_contact_id' in values and values['partner_contact_id'] and values['partner_contact_id'] not in [x.partner_id.id for x in self.message_follower_ids]:
+        if 'partner_contact_id' in values and values['partner_contact_id'] \
+                and values['partner_contact_id'] not in [x.partner_id.id for x in self.message_follower_ids]:
             mail_channel_obj = self.env['mail.channel']
             channel = mail_channel_obj.sudo().channel_get_extend([values['partner_contact_id']])
             mail_channel = mail_channel_obj.sudo().browse(channel['id'])
@@ -54,30 +63,56 @@ class SaleOrder(models.Model):
 
     @api.onchange('partner_contact_id')
     def onchange_partner_contact_id(self):
-        partner_id = False
-        if not self.partner_contact_id:
-            self.partner_id = False
-        elif self.partner_contact_id.parent_id:
-            self.partner_id = self.partner_contact_id.parent_id
-            partner_id = self.partner_contact_id.parent_id
-        else:
-            self.partner_id = self.partner_contact_id
-            partner_id = self.partner_contact_id
-        return {'domain': {'partner_id': partner_id and [('id', '=', partner_id.id)] or []}}
+        res = {'partner_id': [('customer', '=', True)]}
+        partner_ids = set([])
+        partner_obj_ids = set([])
+        if self.partner_contact_id:
+            if self.partner_contact_id.contact_type == 'attached':
+                partner_ids.update(self.partner_contact_id.parent_id.ids)
+                partner_obj_ids.update(self.partner_contact_id.parent_id)
+            elif self.partner_contact_id.contact_type == 'standalone':
+                for partner in self.partner_contact_id.other_contact_ids:
+                    if partner.parent_id:
+                        partner_ids.update(partner.parent_id.ids)
+                        partner_obj_ids.update(partner.parent_id)
+            partner_ids = list(partner_ids)
+            partner_obj_ids = list(partner_obj_ids)
+            res.update({'partner_id': partner_ids and [('id', 'in', partner_ids)] or [('customer', '=', True)]})
+            if not self.partner_id and len(partner_ids) > 0 and partner_obj_ids[0].is_company:
+                self.partner_id = partner_obj_ids[0]
+                if self.partner_id.child_ids:
+                    ids = set([])
+                    partners = self.partner_id.mapped('child_ids')
+                    for partner in partners:
+                        if partner.contact_type == 'standalone' and not partner.contact_id:
+                            ids.update(partner.ids)
+                        elif partner.contact_type == 'attached':
+                            ids.update(partner.contact_id.ids)
+                    ids = list(ids)
+                    res.update({'partner_contact_id': [('customer', '=', True), ('id', 'in', ids)]})
+        return {'domain': res}
 
     @api.onchange('partner_id', 'company_id')
     def onchange_partner_id(self):
         res = super(SaleOrder, self).onchange_partner_id()
-        if not res:
-            res = {}
-        if (not self.partner_contact_id and self.partner_id) or (self.partner_contact_id and self.partner_id and self.partner_contact_id.parent_id != self.partner_id):
-            partner_contact_id = self.partner_id.child_ids and self.partner_id.mapped('child_ids')[0] or False
-            if partner_contact_id:
-                self.partner_contact_id = partner_contact_id
-                res.update({'domain': {'partner_contact_id': [('customer', '=', True), ('parent_id', '=', self.partner_id.id)]}})
+        if self.partner_id:
+            if not res:
+                res = {}
+            if self.partner_id.is_company:
+                if self.partner_id.child_ids:
+                    ids = set([])
+                    partners = self.partner_id.mapped('child_ids')
+                    for partner in partners:
+                        if partner.contact_type == 'standalone' and not partner.contact_id:
+                            ids.update(partner.ids)
+                        elif partner.contact_type == 'attached':
+                            ids.update(partner.contact_id.ids)
+                    ids = list(ids)
+                    res.update({'domain': {'partner_contact_id': [('customer', '=', True), ('id', 'in', ids)]}})
+                else:
+                    res.update({'domain': {'partner_contact_id': []}})
             else:
-                self.partner_contact_id = self.partner_id
-                res.update({'domain': {'partner_contact_id': [('customer', '=', True), ('id', '=', self.partner_id.id)]}})
+                res.update({'domain': {'partner_contact_id': []}})
         return res
 
     @api.multi
