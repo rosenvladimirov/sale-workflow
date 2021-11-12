@@ -24,7 +24,7 @@ class SaleManageVariant(models.TransientModel):
 
     @api.model
     def _get_new_order_line(self, sale_order, product, qty):
-        res = super(SaleManageVariant, self)._get_order_line(sale_order, product, qty)
+        res = super(SaleManageVariant, self)._get_new_order_line(sale_order, product, qty)
         if self.requested_date_ids:
             res.update({
                 'requested_date_ids': [(6, False, self.requested_date_ids.ids)]
@@ -33,7 +33,7 @@ class SaleManageVariant(models.TransientModel):
 
     @api.model
     def _get_update_order_line(self, sale_order, product, qty):
-        res = super(SaleManageVariant, self)._get_order_line(sale_order, product, qty)
+        res = super(SaleManageVariant, self)._get_update_order_line(sale_order, product, qty)
         if self.requested_date_ids:
             res.update({
                 'requested_date_ids': [(6, False, list(set(sale_order.requested_date_ids.ids +
