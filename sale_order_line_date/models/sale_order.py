@@ -13,9 +13,9 @@ class SaleOrder(models.Model):
 
     @api.model
     def create(self, vals):
-        if not vals.get("requested_date_ids") and vals["date_order"] and vals.get("order_line"):
+        if not vals.get("requested_date_ids") and vals.get("date_order") and vals.get("order_line"):
             for line in vals["order_line"]:
-                _logger.info("LINE %s" % line)
+                # _logger.info("LINE %s" % line)
                 if not line[2].get('requested_date_ids'):
                     line[2].update({'requested_date_ids': [(0, False, {"requested_date": vals["date_order"],
                                                                        "date_confirmed": vals["commitment_date"],
