@@ -11,6 +11,7 @@
         ],
     'data': [
         'views/report_product_pricelist.xml',
+        'views/report_product_pricelist_analize.xml',
         'wizards/product_pricelist_print_view.xml',
     ],
     'demo': [

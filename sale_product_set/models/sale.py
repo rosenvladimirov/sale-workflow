@@ -161,7 +161,12 @@ class SaleOrderLine(models.Model):
 
     @api.multi
     def _get_display_price(self, product):
+        # if self.product_set_id:
+        #     self = self.with_context(dict(self._context, product_set_id=self.product_set_id.id))
+        # return super(SaleOrderLine, self)._get_display_price(product)
         # TO DO: move me in master/saas-16 on sale.order
+        if not self.product_set_id:
+            return super(SaleOrderLine, self)._get_display_price(product)
         if self.order_id.pricelist_id.discount_policy == 'with_discount':
             return product.with_context(pricelist=self.order_id.pricelist_id.id,
                                         product_set_id=self.product_set_id.id).price

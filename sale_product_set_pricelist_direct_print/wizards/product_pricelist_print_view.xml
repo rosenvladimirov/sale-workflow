@@ -7,11 +7,12 @@
         <field name="arch" type="xml">
             <xpath expr="//notebook" position="inside">
                 <page name="productset" string="Product sets">
-                    <field name="product_set_ids"/>
+                    <field name="product_set_ids" context="{'company_test': True}"/>
                 </page>
             </xpath>
             <field name="show_variants" position="after">
                 <field name="show_set_detals" string="Show set details"/>
+                <field name="ignore_sets" string="Ignore grouping by product set"/>
             </field>
         </field>
     </record>

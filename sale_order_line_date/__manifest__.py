@@ -21,11 +21,13 @@
         "sale_order_dates",
         "datetime_formatter",
         "sale_order_variant_mgmt",
+        "report_theming",
     ],
     "data": [
         "security/ir.model.access.csv",
         "views/sale_order_view.xml",
         'views/report_sale_templates.xml',
+        'views/sale_order_line_date.xml',
     ],
     "installable": True,
 }

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_product_pricelist_print_line_tree" model="ir.ui.view">
+        <field name="name">product.pricelist.print.line.tree</field>
+        <field name="model">product.pricelist.print.line</field>
+        <field name="inherit_id" ref="product_pricelist_direct_print.view_product_pricelist_print_line_tree"/>
+        <field name="arch" type="xml">
+            <field name="product_id" position="after">
+                <field name="product_set_id" context="{'company_test': True}"/>
+            </field>
+        </field>
+    </record>
+</odoo>

@@ -4,18 +4,43 @@
 from odoo import api, fields, models, _
 from odoo.tools import float_compare
 
+import logging
+
+_logger = logging.getLogger(__name__)
+
 
 class SaleOrderLine(models.Model):
     _inherit = 'sale.order.line'
 
     qty_available = fields.Float('Quantity On Hand', compute="_compute_qty_available")
+    
+    @api.multi
+    @api.onchange('product_id')
+    def product_id_change(self):
+        res = super(SaleOrderLine, self).product_id_change()
+        for record in self:
+            record._compute_qty_available()   
+        return res
+        
+    @api.multi
+    @api.onchange('product_uom', 'product_uom_qty')
+    def product_uom_change(self):
+        res = super(SaleOrderLine, self).product_uom_change()
+        for record in self:
+            record._compute_qty_available()   
+        return res
 
     @api.multi
     def _compute_qty_available(self):
         for record in self:
-            if record.product_id and record.product_uom:
-                record.qty_available = record.product_id.uom_id._compute_quantity(record.product_id.qty_available,
-                                                                                  record.product_uom)
+            if record.product_id:
+                qty_available = record.product_id.with_context(dict(self._context, warehouse=record.order_id.warehouse_id.id)).qty_available
+               
+                if record.product_uom and record.product_id.uom_id != record.product_uom:   
+                    record.qty_available = record.product_id.uom_id._compute_quantity(qty_available, record.product_uom)
+                else:                
+                    record.qty_available = qty_available
+
 
     def _check_routing(self):
         is_available = super(SaleOrderLine, self)._check_routing()

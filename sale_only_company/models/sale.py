@@ -100,15 +100,22 @@ class SaleOrder(models.Model):
                 res = {}
             if self.partner_id.is_company:
                 if self.partner_id.child_ids:
-                    ids = set([])
+                    # ids = set([])
                     partners = self.partner_id.mapped('child_ids')
+                    partner_ok = self.env['res.partner']
                     for partner in partners:
+                        if partner.type != 'contact':
+                            continue
                         if partner.contact_type == 'standalone' and not partner.contact_id:
-                            ids.update(partner.ids)
+                            # ids.update(partner.ids)
+                            partner_ok |= partner
                         elif partner.contact_type == 'attached':
-                            ids.update(partner.contact_id.ids)
-                    ids = list(ids)
-                    res.update({'domain': {'partner_contact_id': [('customer', '=', True), ('id', 'in', ids)]}})
+                            # ids.update(partner.contact_id.ids)
+                            partner_ok |= partner.contact_id
+                    # ids = list(ids)
+                    res.update({'domain': {'partner_contact_id': [('customer', '=', True), ('id', 'in', partner_ok.ids)]}})
+                    if len(partner_ok.ids) > 0:
+                        self.partner_contact_id = partner_ok[0]
                 else:
                     res.update({'domain': {'partner_contact_id': []}})
             else:

@@ -39,8 +39,12 @@ class AccountInvoice(models.Model):
 class AccountInvoiceLine(models.Model):
     _inherit = 'account.invoice.line'
 
-    partner_contact_id = fields.Many2one('res.partner', string='Customer Contact', required=False, states={
-                            'done': [('readonly', True)],
-                            'cancel': [('readonly', True)],
-                            }, change_default=True, track_visibility='always')
-
+    partner_contact_id = fields.Many2one('res.partner',
+                                         string='Customer Contact',
+                                         states={
+                                             'paid': [('readonly', True)],
+                                             'cancel': [('readonly', True)],
+                                         },
+                                         change_default=True,
+                                         track_visibility='always')
+    state = fields.Selection(related="invoice_id.state")

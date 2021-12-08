@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="sale_order_line_dates_search_view" model="ir.ui.view">
+        <field name="name">sale.order.line.dates.search</field>
+        <field name="model">sale.order.line.dates</field>
+        <field name="arch" type="xml">
+            <search string="Client Purchase orders">
+                <field name="name" string="Client ref#"/>
+            </search>
+        </field>
+    </record>
+    <record id="sale_order_line_dates_form_view" model="ir.ui.view">
+        <field name="name">sale.order.line.dates.form</field>
+        <field name="model">sale.order.line.dates</field>
+        <field name="arch" type="xml">
+            <form class="oe_form_configuration">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Customer Ref#"/>
+                        <h1><field name="name" placeholder="e.g. PO00001"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="requested_date"/>
+                            <field name="date_confirmed"/>
+                        </group>
+                        <group>
+                            <field name="product_uom_qty"/>
+                        </group>
+                        <field name="note"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="sale_order_line_dates_view" model="ir.ui.view">
+        <field name="name">sale.order.line.dates.list</field>
+        <field name="model">sale.order.line.dates</field>
+        <field name="arch" type="xml">
+            <tree string="Client Purchase orders">
+                <field name="name" string="Client Ref#"/>
+                <field name="requested_date"/>
+                <field name="date_confirmed"/>
+                <field name="requested_date"/>
+            </tree>
+        </field>
+    </record>
+    <record id="sale_order_line_dates_action_form" model="ir.actions.act_window">
+        <field name="name">Product Categories</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">sale.order.line.dates</field>
+        <field name="search_view_id" ref="sale_order_line_dates_search_view"/>
+        <field name="view_id" ref="sale_order_line_dates_view"/>
+    </record>
+    <menuitem id="menu_sale_order_client_po"
+        name="Client Purchase Orders"
+        action="sale_order_line_dates_action_form"
+        parent="sale.sale_order_menu"
+        sequence="5" groups="sales_team.group_sale_salesman"/>
+</odoo>

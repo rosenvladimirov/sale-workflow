@@ -9,9 +9,10 @@
                 <field name="partner_id" position="before">
                     <field name="partner_contact_id" domain="[('customer','=',True)]" context="{'search_default_customer':1}" options='{"always_reload": True}'/>
                 </field>
-                <field name="account_id" position="before">
+                <xpath expr="//field[@name='invoice_line_ids']/tree/field[@name='account_id']" position="before">
                     <field name="partner_contact_id" groups="account.group_account_user"/>
-                </field>
+                    <field name="state" invisible="1"/>
+                </xpath>
             </field>
         </record>
         <record id="view_invoice_line_form" model="ir.ui.view">
@@ -21,6 +22,7 @@
             <field name="arch" type="xml">
                 <field name="partner_id" position="after">
                     <field name="partner_contact_id"/>
+                    <field name="state" invisible="1"/>
                 </field>
             </field>
         </record>
@@ -32,9 +34,10 @@
                 <field name="partner_id" position="before">
                     <field name="partner_contact_id" domain="[('supplier','=',True)]" context="{'search_default_supplier':1}" options='{"always_reload": True}'/>
                 </field>
-                <field name="account_id" position="before">
+                <xpath expr="//field[@name='invoice_line_ids']/tree/field[@name='account_id']" position="before">
                     <field name="partner_contact_id" groups="account.group_account_user"/>
-                </field>
+                    <field name="state" invisible="1"/>
+                </xpath>
             </field>
         </record>
     </data>
