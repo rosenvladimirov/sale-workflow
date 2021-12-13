@@ -135,10 +135,12 @@ class ProductPricelistPrint(models.TransientModel):
             self.partner_id = False
 
     @api.multi
-    def product_set_layouted(self, products, pricelist, date):
+    def product_set_layouted(self, products, pricelist, date, show_products=False):
         self.ensure_one()
         self = self.with_context(dict(self._context, company_test=True))
         product_set_obj = self.env['product.set']
+        if show_products:
+            products = show_products.filtered(lambda r: not r.product_set_id).mapped('product_id')
         pages = {product_set_obj: products.sorted(lambda r: r.product_tmpl_id.id)}
         #pages[product_set_obj] = products.sorted(lambda r: r.product_tmpl_id.id)
         qty_set_products = {}
@@ -249,10 +251,10 @@ class ProductPricelistPrint(models.TransientModel):
             key += "-False"
         return key
 
-    def _get_product_layouted(self, products, pricelist, date):
+    def _get_product_layouted(self, products, pricelist, date, show_products=False):
         if self.ignore_sets:
-            return super(ProductPricelistPrint, self).product_layouted(products, pricelist, date)
-        return self.product_set_layouted(products, pricelist, date)
+            return super(ProductPricelistPrint, self).product_layouted(products, pricelist, date, show_products=show_products)
+        return self.product_set_layouted(products, pricelist, date, show_products=show_products)
 
     @api.onchange('product_set_ids')
     def onchange_product_set_ids(self):
