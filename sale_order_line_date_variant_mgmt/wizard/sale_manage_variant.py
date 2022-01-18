@@ -13,6 +13,22 @@ class SaleManageVariant(models.TransientModel):
 
     requested_date_ids = fields.Many2many("sale.order.line.dates", string="Requested dates plan")
 
+    @api.onchange('product_tmpl_id')
+    def _onchange_product_tmpl_id(self):
+        res = super(SaleManageVariant, self)._onchange_product_tmpl_id()
+        # requested_date_ids = self.env['sale.order.line.dates'].search([])
+        if not res:
+            res = {}
+        if self.product_tmpl_id:
+            res.update({
+                'domain': {'requested_date_ids': [('product_template_ids', 'in', self.product_tmpl_id.ids)]}
+            })
+        else:
+            res.update({
+                'domain': {'requested_date_ids': []}
+            })
+        return res
+
     @api.model
     def _get_order_line_values(self, value_x, value_y, order_line):
         res = super(SaleManageVariant, self)._get_order_line_values(value_x, value_y, order_line)

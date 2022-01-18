@@ -16,6 +16,29 @@ class SaleOrderLineDate(models.Model):
     note = fields.Text("Note", translate=True)
     name = fields.Char('Customer reference')
     separate = fields.Boolean('Separate picking')
+    display_name = fields.Char('Name', compute="_compute_display_name")
+    requested_sales_ids = fields.Many2many(comodel_name="sale.order.line",
+                                          relation='sale_order_line_sale_order_line_dates_rel',
+                                          column1='sale_order_line_dates_id',
+                                          column2='sale_order_line_id',
+                                          string="Used id sale order line")
+    sale_product_uom_qty = fields.Float(string='Sale Quantity', digits=dp.get_precision('Product Unit of Measure'),
+                                        compute="_sale_product_uom_qty")
+
+    @api.multi
+    def _compute_display_name(self):
+        for record in self:
+            if record.requested_date and (record.name or record.product_uom_qty):
+                record.display_name = "%s::%s" % (self.env["res.lang"].datetime_formatter(record.requested_date, template="MODE_DATE"), record.name or record.product_uom_qty)
+            elif record.requested_date:
+                record.display_name = "%s" % (self.env["res.lang"].datetime_formatter(record.requested_date, template="MODE_DATE"))
+            else:
+                record.display_name = record.name
+
+    @api.multi
+    def _sale_product_uom_qty(self):
+        for record in self:
+            record.sale_product_uom_qty = sum([x.product_uom_qty for x in record.requested_sales_ids])
 
     @api.depends('requested_date', 'name')
     def name_get(self):
@@ -31,7 +54,11 @@ class SaleOrderLineDate(models.Model):
 class SaleOrderLine(models.Model):
     _inherit = 'sale.order.line'
 
-    requested_date_ids = fields.Many2many("sale.order.line.dates", string="Requested dates plan")
+    requested_date_ids = fields.Many2many(comodel_name="sale.order.line.dates",
+                                          relation='sale_order_line_sale_order_line_dates_rel',
+                                          column1='sale_order_line_id',
+                                          column2='sale_order_line_dates_id',
+                                          string="Requested dates plan")
     has_customer_rdate = fields.Boolean(compute="_compute_has_customer_rdate")
 
     @api.multi

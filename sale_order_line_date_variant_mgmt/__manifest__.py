@@ -14,6 +14,7 @@
         'sale_order_line_date',
     ],
     'data': [
+        'views/sale_order_line_date.xml',
         'wizard/sale_manage_variant_view.xml',
     ],
     'demo': [

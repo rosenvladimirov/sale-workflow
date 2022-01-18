@@ -13,7 +13,7 @@ class StockMove(models.Model):
     _inherit = "stock.move"
 
     def _account_entry_move(self):
-        _logger.info("DROP SHIPPING %s(%s:%s)" % (self.company_id.anglo_saxon_accounting, self._is_dropshipped(), self._is_dropshipped_returned()))
+        # _logger.info("DROP SHIPPING %s(%s:%s)" % (self.company_id.anglo_saxon_accounting, self._is_dropshipped(), self._is_dropshipped_returned()))
         if not self.company_id.anglo_saxon_accounting and (self._is_dropshipped() or self._is_dropshipped_returned()):
             location_from = self.location_id
             location_to = self.location_dest_id
@@ -38,6 +38,8 @@ class StockMove(models.Model):
         quantity = self.env.context.get('forced_quantity', self.product_qty)
         if not (self._is_dropshipped() or self._is_dropshipped_returned()):
             quantity = quantity if self._is_in() else -1 * quantity
+        elif self._is_dropshipped() or self._is_dropshipped_returned():
+            quantity = -1 * quantity
 
         # Make an informative `ref` on the created account move to differentiate between classic
         # movements, vacuum and edition of past moves.
