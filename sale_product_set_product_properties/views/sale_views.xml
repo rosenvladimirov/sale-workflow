@@ -16,10 +16,16 @@
     <record id="view_order_form_product_properties" model="ir.ui.view">
         <field name="name">sale.order.form</field>
         <field name="model">sale.order</field>
-        <field name="inherit_id" ref="product_properties.view_order_form"/>
+        <field name="inherit_id" ref="product_properties.sale_order_print_view"/>
         <field name="arch" type="xml">
             <xpath expr="//page[@name='printpreview']" position="attributes">
                 <attribute name="attrs">{'invisible': [('has_sets', '=', True)]}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='print_properties']/form/group/group" position="inside">
+                <field name="print_set"/>
+            </xpath>
+            <xpath expr="//field[@name='print_properties']/tree" position="inside">
+                <field name="print_set"/>
             </xpath>
         </field>
     </record>

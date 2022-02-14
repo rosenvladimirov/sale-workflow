@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="invoice_properties_form_print" model="ir.ui.view">
+            <field name="name">account.invoice.sets.print.form</field>
+            <field name="model">account.invoice</field>
+            <field name="inherit_id" ref="product_properties.invoice_properties_form_print"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='print_properties']/form/group/group" position="inside">
+                    <field name="print_set"/>
+                </xpath>
+                <xpath expr="//field[@name='print_properties']/tree" position="inside">
+                    <field name="print_set"/>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

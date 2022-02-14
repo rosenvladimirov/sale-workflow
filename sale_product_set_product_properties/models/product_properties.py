@@ -89,3 +89,19 @@ class ProductPropertiesStatic(models.Model):
     _inherit = "product.properties.static"
 
     sets_line = fields.Many2many('product.set', string='Add product set', help='Add product set to expand on printing')
+
+
+class ProductPropertiesPrint(models.Model):
+    _inherit = "product.properties.print"
+
+    print_set = fields.Boolean('Print on Set')
+
+    # def get_print_properties(self, source=False):
+    #     if source and source._name == 'product.set':
+    #         return [x.name.id for x in self if not x.static_field and x.print_set]
+    #     return [x.name.id for x in self if not x.static_field and x.print]
+
+    def get_print_static_properties(self, source=False):
+        if source and source._name == 'product.set':
+            return [x.static_field for x in self if x.static_field and x.print_set]
+        return [x.static_field for x in self if x.static_field and x.print]
