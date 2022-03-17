@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_picking_tree" model="ir.ui.view">
+            <field name="name">sale.order.tree</field>
+            <field name="model">sale.order</field>
+            <field name="arch" type="xml">
+                <tree string="Planning" class="o_sale_order" decoration-bf="message_needaction==True" decoration-muted="state=='cancel'">
+                    <field name="message_needaction" invisible="1"/>
+                    <field name="name" string="Quotation Number"/>
+                    <field name="date_order" string="Quotation Date"/>
+                    <field name="partner_id"/>
+                    <field name="user_id"/>
+                    <field name="amount_total" sum="Total Tax Included" widget="monetary"/>
+                    <field name="currency_id" invisible="1"/>
+                    <field name="state"/>
+                </tree>
+            </field>
+        </record>
+        <record id="view_sale_order_picking_planner_form" model="ir.ui.view">
+            <field name="name">sale.order.form</field>
+            <field name="model">sale.order</field>
+            <field name="arch" type="xml">
+                <form string="Sales Order Planner" class="o_sale_order">
+                    <header>
+                        <field name="state" widget="statusbar" statusbar_visible="draft,sent,sale"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="toggle_view_toggle" type="object"
+                                    class="oe_stat_button"
+                                    icon="fa-calendar-times-o">
+                                    <field name="view_toggle" widget="statinfo"/>
+                            </button>
+                        </div>
+                        <div class="oe_title">
+                            <h1>
+                                <field name="name" readonly="1"/>
+                            </h1>
+                        </div>
+                        <group>
+                            <group>
+<!--                                <field name="view_toggle" widget="radio" options="{'horizontal': true}"/>-->
+                                <field name="partner_id" readonly="1"/>
+                                <field name="partner_invoice_id" groups="sale.group_delivery_invoice_address" readonly="1"/>
+                                <field name="partner_shipping_id" groups="sale.group_delivery_invoice_address" readonly="1"/>
+                            </group>
+                            <group>
+                                <field name="validity_date" attrs="{'invisible': [('state', 'in', ['sale', 'done'])]}"/>
+                                <field name="confirmation_date" attrs="{'invisible': [('state', 'in', ['draft', 'sent', 'cancel'])]}"/>
+                                <field name="pricelist_id" groups="product.group_sale_pricelist" readonly="1"/>
+                                <field name="currency_id" invisible="1"/>
+                                <field name="payment_term_id" options="{'no_create': True}" readonly="1"/>
+                            </group>
+                        </group>
+                        <field name="picking_planned_ids" widget="x2many_2d_matrix"
+                               field_x_axis="partner_id"
+                               field_y_axis="product_id"
+                               field_value="quantity"
+                               domain="[('view_toggle', '=', view_toggle)]"
+                               context="{'default_sale_order_id': active_id}">
+                            <tree>
+                                <field name="sale_order_id" invisible="1"/>/
+                                <field name="picking_id" invisible="1"/>
+                                <field name="quantity"/>
+                                <field name="product_id"/>
+                                <field name="partner_id"/>
+                            </tree>
+                        </field>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+        <record id="sale_order_view_search_planning_sale" model="ir.ui.view">
+            <field name="name">sale.order.search.planning.sale</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+            <field name="arch" type="xml">
+                <xpath expr="//filter[@name='my_sale_orders_filter']" position="after">
+                    <separator/>
+                    <filter string="Confirmation date" name="confirmation" domain="[('picking_planned_ids.confirmation_date','=',self)]" />
+                </xpath>
+            </field>
+        </record>
+
+        <record id="action_planning_orders" model="ir.actions.act_window">
+            <field name="name">Sales Order Planner</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">sale.order</field>
+            <field name="view_type">form</field>
+            <field name="view_mode">tree,form</field>
+            <field name="search_view_id" ref="sale_order_view_search_planning_sale"/>
+            <field name="context">{}</field>
+            <field name="domain">[('id', '=', active_id), ('picking_planned_ids', '!=', [])]</field>
+        </record>
+        <record id="action_contacts_view_tree" model="ir.actions.act_window.view">
+            <field name="view_mode">tree</field>
+            <field name="view_id" ref="sale_order_location_destination.view_picking_tree"/>
+            <field name="act_window_id" ref="sale_order_location_destination.action_planning_orders"/>
+        </record>
+        <record id="action_contacts_view_form" model="ir.actions.act_window.view">
+            <field name="view_mode">form</field>
+            <field name="view_id" ref="sale_order_location_destination.view_sale_order_picking_planner_form"/>
+            <field name="act_window_id" ref="sale_order_location_destination.action_planning_orders"/>
+        </record>
+
+        <record id="view_order_form" model="ir.ui.view">
+            <field name="name">sale.order.form</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="sale.view_order_form" />
+            <field name="arch" type="xml">
+                <xpath expr="//div[@name='button_box']" position="inside">
+                    <button name="%(sale_order_location_destination.action_planning_orders)d"
+                        type="action"
+                        class="oe_stat_button"
+                        icon="fa-calendar-times-o"
+                        attrs="{'invisible': [('picking_planned', '=', 0)]}">
+                        <field name="picking_planned" widget="statinfo" string="Planned"/>
+                    </button>
+                    <button name="rebuild_planning"
+                            type="object"
+                            class="oe_stat_button"
+                            icon="fa-calendar-check-o"
+                            attrs="{'invisible': [('picking_planned', '!=', 0)]}">
+                            <field name="picking_planned" widget="statinfo" string="Planned"/>
+                        </button>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

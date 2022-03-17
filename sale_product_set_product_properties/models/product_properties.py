@@ -67,6 +67,16 @@ class ProductProperties(models.Model):
         # _logger.info("PRINT PROPERTIES %s(%s)" % (print_ids, product_set_ids))
         return print_ids
 
+    @api.model
+    def set_all_print_properties(self, res, lines, mode=None):
+        print_properties = super(ProductProperties, self).set_all_print_properties(res, lines, mode=mode)
+        if print_properties:
+            for print in print_properties:
+                print[2].update({
+                    'print_set': True,
+                })
+        return print_properties
+
 
 class ProductPropertiesType(models.Model):
     _inherit = "product.properties.type"

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_sale_order_picking_planner_form" model="ir.ui.view">
+            <field name="name">sale.order.form</field>
+            <field name="model">sale.order</field>
+            <field name="inherit_id" ref="sale_order_location_destination.view_sale_order_picking_planner_form" />
+            <field name="arch" type="xml">
+<!--                <xpath expr="//div[@name='button_box']">-->
+<!--                    <button name="toggle_view_toggle" type="object"-->
+<!--                            class="oe_stat_button"-->
+<!--                            icon="fa-calendar-times-o">-->
+<!--                            <field name="view_toggle" widget="statinfo"/>-->
+<!--                    </button>-->
+<!--                </xpath>-->
+                <xpath expr="//field[@name='picking_planned_ids']" position="attributes">
+                    <attribute name="attrs">{'invisible': [('view_toggle', '=', 'customerpo')]}</attribute>
+                </xpath>
+                <field name="picking_planned_ids" position="after">
+                    <field name="po_picking_planned_ids" widget="x2many_2d_matrix" field_x_axis="requested_date_id"
+                           field_y_axis="product_id" field_value="quantity"
+                           context="{'default_sale_order_id': active_id}"
+                           domain="[('view_toggle', '=', view_toggle)]"
+                           attrs="{'invisible': [('view_toggle', '=', 'standard')]}">
+                        <tree>
+                            <field name="sale_order_id" invisible="1"/>/
+                            <field name="picking_id" invisible="1"/>
+                            <field name="quantity"/>
+                            <field name="product_id"/>
+                            <field name="requested_date_id"/>
+                        </tree>
+<!--                        <field name="view_toggle" invisible="1"/>-->
+                    </field>
+                </field>
+            </field>
+        </record>
+    </data>
+</odoo>
