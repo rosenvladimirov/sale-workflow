@@ -8,6 +8,7 @@
             <field name="arch" type="xml">
                 <xpath expr="//notebook" position="inside">
                     <page string="Product Sets Properties" name="properties">
+                        <field name="has_product_properties" invisible="1"/>
                         <group name="system">
                             <div groups="base.group_no_one">
                                 <field name="count_static_properties" groups="base.group_no_one" class="oe_inline"/>
@@ -15,7 +16,6 @@
                                 <button name="view_static_properties" type="object" icon="fa-bars" groups="base.group_no_one"/>
                             </div>
                         </group>
-                        <field name="has_product_properties" invisible="1"/>
                         <group name="stat_properties" invisible="0">
                             <field name="product_prop_static_id" invisible="0" nolabel="1"/>
                         </group>
@@ -24,7 +24,7 @@
                             <field name="categ_ids" nolabel="1" widget="many2many_tags" col="3" options="{'no_create_edit': True}" domain="[('applicability', '=', 'set')]"/>
                         </group>
                         <field name="product_properties_ids" nolabel="1" colspan="4" context="{'default_product_set_id': active_id, 'search_default_product_set_id': active_id}">
-                            <tree>
+                            <tree editable="botttom">
                                 <field name="sequence" widget="handle"/>
                                 <field name="product_set_id" invisible="1"/>
                                 <field name="name"/>

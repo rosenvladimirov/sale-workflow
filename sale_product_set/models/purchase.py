@@ -13,7 +13,9 @@ _logger = logging.getLogger(__name__)
 class PurchaseOrder(models.Model):
     _inherit = "purchase.order"
 
-    sets_line = fields.One2many('purchase.order.sets', 'order_id', string='Order Sets Lines', states={'cancel': [('readonly', True)], 'done': [('readonly', True)]}, copy=True, auto_join=True)
+    sets_line = fields.One2many('purchase.order.sets', 'order_id', string='Order Sets Lines',
+                                states={'cancel': [('readonly', True)], 'done': [('readonly', True)]},
+                                copy=True, auto_join=True)
     has_sets = fields.Boolean(string="Has sets", compute="_compute_has_sets")
     print_sets = fields.Boolean("Ungroup by sets")
     product_set_id = fields.Many2one('product.set', related='sets_line.product_set_id', string='Product Set')
@@ -43,6 +45,7 @@ class PurchaseOrder(models.Model):
                     'pagebreak': category and category.pagebreak,
                     'lines': list(lines),
                     'pset': category,
+                    'codes': False,
                 })
             return report_pages_sets
         return False

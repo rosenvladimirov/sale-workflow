@@ -34,16 +34,18 @@ class SaleOrder(models.Model):
     @api.model
     def _order_lines_sets_layouted(self, category, qty, unit_price, lines, split_sets):
         return {
-                'name': category and category.print_name or _('Uncategorized'),
-                'quantity': qty,
-                'price_unit': unit_price,
-                'subtotal': category and category.subtotal,
-                'pagebreak': category and category.pagebreak,
-                'lines': lines,
-                'vat': ', '.join(map(lambda x: (x.description or x.name), set([l.tax_id for l in lines if l.tax_id if l.tax_id]))),
-                'pset': category,
-                'split_sets': split_sets,
-                }
+            'name': category and category.print_name or _('Uncategorized'),
+            'quantity': qty,
+            'price_unit': unit_price,
+            'subtotal': category and category.subtotal,
+            'pagebreak': category and category.pagebreak,
+            'lines': lines,
+            'vat': ', '.join(
+                map(lambda x: (x.description or x.name), set([l.tax_id for l in lines if l.tax_id if l.tax_id]))),
+            'pset': category,
+            'split_sets': split_sets,
+            'codes': False,
+        }
 
     @api.multi
     def order_lines_sets_layouted(self):
@@ -51,24 +53,32 @@ class SaleOrder(models.Model):
         if self.has_sets:
             report_pages_sets = [[]]
             moves = self.order_line.sorted(lambda r: r.product_set_id.id, reverse=True)
-            pset = self.env['product.set'].get_count_product_set(moves, trust=self.sets_line)
+            product_set = self.env['product.set'].get_count_product_set(moves, trust=self.sets_line)
 
             for category, lines in groupby(moves, lambda l: l.product_set_id):
+                save_lines = list(lines)
                 # If last added category induced a pagebreak, this one will be on a new page
                 if report_pages_sets[-1] and report_pages_sets[-1][-1]['pagebreak']:
                     report_pages_sets.append([])
                 # qty = sum(x.quantity for x in self.sets_line if x.product_set_id and category and x.product_set_id.id == category.id)
-                split_sets = False
-                qty = pset.get(category) and pset[category] or 1.0
-                unit_price = qty > 0.0 and category.subtotal / qty or category.subtotal
+                # split_sets = False
+                if product_set.get(category):
+                    if category.single_use:
+                        qty = sum([x.product_uom_qty for x in save_lines])
+                    else:
+                        qty = product_set[category]
+                    unit_price = category.subtotal / qty
+                else:
+                    qty = 1.0
+                    unit_price = category.subtotal
                 split_sets = self.sets_line.filtered(lambda r: r.product_set_id == category)
                 if split_sets:
                     split_sets = split_sets[0].split_sets
                 else:
                     split_sets = False
                 # Append category to current report page
-                save_lines = list(lines)
-                report_pages_sets[-1].append(self._order_lines_sets_layouted(category, qty, unit_price, save_lines, split_sets))
+                report_pages_sets[-1].append(
+                    self._order_lines_sets_layouted(category, qty, unit_price, save_lines, split_sets))
             # _logger.info("LINES %s" % report_pages_sets)
             return report_pages_sets
         else:
@@ -184,122 +194,55 @@ class SaleOrderLine(models.Model):
         # negative discounts (= surcharge) are included in the display price
         return max(base_price, final_price)
 
+    @api.multi
+    def _get_product_set_recalculation(self):
+        for record in self:
+            product_set = {record.product_set_id: {'amount_total': 0.0, 'quantity': 0.0}}
+            for line in record.order_id.order_line.filtered(lambda r: r.product_set_id):
+                qty = sum([x.quantity for x in
+                           line.product_set_id.set_lines.filtered(lambda r: r.product_id == line.product_id)])
+                qty = qty < 1 and 1.0 or line.product_uom_qty / qty
+                if not product_set.get(line.product_set_id):
+                    product_set[line.product_set_id] = {'amount_total': 0.0, 'quantity': 0.0}
+                product_set[line.product_set_id]['amount_total'] += line.price_subtotal
+                product_set[line.product_set_id]['quantity'] = qty < 1 and 1.0 or qty
+            for k, line in product_set.items():
+                quantity = line['quantity']
+                if k.single_use:
+                    quantity = quantity * record.product_uom_qty
+                amount_total = line['amount_total']
+                set_line = record.order_id.sets_line.filtered(lambda r: r.product_set_id.id == k.id)
+                if not set_line:
+                    data_values = {'order_id': record.order_id.id,
+                                   'product_set_id': k.id,
+                                   'amount_total': amount_total,
+                                   'quantity': quantity,
+                                   'price_unit': amount_total / quantity}
+                    new_sets_line = self.env['sale.order.sets'].create(data_values)
+                    record.order_id.sets_line |= new_sets_line
+                    data_values = {'set_id': new_sets_line.id,
+                                   'pset_quantity': quantity}
+                    record.order_id.order_line.filtered(lambda r: r.product_set_id.id == k.id).write(data_values)
+                else:
+                    data_values = {'amount_total': amount_total,
+                                   'quantity': quantity,
+                                   'price_unit': amount_total / quantity}
+                    set_line.write(data_values)
+                    data_values = {'set_id': set_line.id, 'pset_quantity': quantity}
+                    record.order_id.order_line.filtered(lambda r: r.product_set_id.id == k.id).write(data_values)
+
     @api.model
     def create(self, vals):
         res = super(SaleOrderLine, self).create(vals)
-        for record in res:
-            if 'product_set_id' in vals and not self._context.get('block_pset', False):
-                update = record.order_id.order_line.filtered(
-                    lambda r: r.product_set_id.id == vals['product_set_id'] and not r.set_id)
-                # _logger.info("PSET NEW %s:%s" % (update, vals))
-                if update:
-                    pset = {}
-                    for line in record.order_id.order_line:
-                        if line.product_set_id:
-                            qty = sum([x.quantity for x in
-                                       line.product_set_id.set_lines.filtered(
-                                           lambda r: r.product_id == line.product_id)])
-                            qty = qty < 1 and 1.0 or line.product_uom_qty / qty
-                            if not pset.get(line.product_set_id):
-                                pset[line.product_set_id] = {'amount_total': 0.0, 'quantity': qty < 1 and 1.0 or qty}
-                            pset[line.product_set_id]['amount_total'] += line.price_subtotal
-                    if pset:
-                        for k, line in pset.items():
-                            set_line = record.order_id.sets_line.filtered(lambda r: r.product_set_id.id == k.id)
-                            if not set_line:
-                                record.order_id.sets_line = [(0, False, {'order_id': record.order_id.id,
-                                                                         'product_set_id': k.id,
-                                                                         'amount_total': line['amount_total'],
-                                                                         'quantity': line['quantity'],
-                                                                         'price_unit': line['amount_total'] / line[
-                                                                             'quantity']})]
-                                record.order_id.order_line.filtered(lambda r: r.product_set_id.id == k.id).write(
-                                    {'set_id':
-                                         record.order_id.sets_line.filtered(lambda r: r.product_set_id.id == k.id)[
-                                             0].id,
-                                     'pset_quantity': line['quantity']})
-                            else:
-                                set_line.write({'amount_total': line['amount_total'], 'quantity': line['quantity'],
-                                                'price_unit': line['amount_total'] / line['quantity']})
-                                if update:
-                                    record.order_id.order_line.filtered(lambda r: r.product_set_id.id == k.id).write(
-                                        {'set_id':
-                                             record.order_id.sets_line.filtered(lambda r: r.product_set_id.id == k.id)[
-                                                 0].id,
-                                         'pset_quantity': line['quantity']})
+        if 'product_set_id' in vals and not self._context.get('block_pset', False):
+            res._get_product_set_recalculation()
         return res
 
     @api.multi
     def write(self, values):
         result = super(SaleOrderLine, self).write(values)
-        # _logger.info("PSET %s" % values)
-        updated = True
         if 'product_set_id' in values and not self._context.get('block_pset', False):
-            for record in self:
-                pset = {}
-                for line in record.order_id.order_line:
-                    if line.product_set_id:
-                        qty = sum([x.quantity for x in
-                                   line.product_set_id.set_lines.filtered(lambda r: r.product_id == line.product_id)])
-                        qty = qty < 1 and 1.0 or line.product_uom_qty / qty
-                        if not pset.get(line.product_set_id):
-                            pset[line.product_set_id] = {'amount_total': 0.0, 'quantity': qty < 1 and 1.0 or qty}
-                        pset[line.product_set_id]['amount_total'] += line.price_subtotal
-                if pset:
-                    updated = False
-                    for k, line in pset.items():
-                        set_line = record.order_id.sets_line.filtered(lambda r: r.product_set_id.id == k.id)
-                        if not set_line:
-                            record.order_id.sets_line = [(0, False, {'order_id': record.order_id.id,
-                                                                     'product_set_id': k.id,
-                                                                     'amount_total': line['amount_total'],
-                                                                     'quantity': line['quantity'],
-                                                                     'price_unit': line['amount_total'] / line[
-                                                                         'quantity']})]
-                            record.order_id.order_line.filtered(lambda r: r.product_set_id.id == k.id).write(
-                                {'set_id': record.order_id.sets_line.filtered(lambda r: r.product_set_id.id == k.id)[
-                                    0].id})
-                        else:
-                            set_line.write({'amount_total': line['amount_total'], 'quantity': line['quantity'],
-                                            'price_unit': line['amount_total'] / line['quantity']})
-
-        if 'price_unit' in values and not self._context.get('block_pset', False) and updated:
-            for record in self:
-                pset = {}
-                for line in record.order_id.order_line:
-                    if line.product_set_id:
-                        qty = sum([x.quantity for x in
-                                   line.product_set_id.set_lines.filtered(lambda r: r.product_id == line.product_id)])
-                        qty = qty < 1 and 1.0 or line.product_uom_qty / qty
-                        if not pset.get(line.product_set_id):
-                            pset[line.product_set_id] = {'amount_total': 0.0, 'quantity': qty < 1 and 1.0 or qty}
-                        pset[line.product_set_id]['amount_total'] += line.price_subtotal
-                        # _logger.info("SUM %s" % pset[line.product_set_id])
-                # _logger.info("PSET %s" % pset)
-                if pset:
-                    for k, line in pset.items():
-                        set_lines = record.order_id.sets_line.filtered(lambda r: r.product_set_id.id == k.id)
-                        if not set_lines:
-                            record.order_id.sets_line = [(0, False, {'order_id': record.order_id.id,
-                                                                     'product_set_id': k.id,
-                                                                     'amount_total': line['amount_total'],
-                                                                     'quantity': line['quantity'],
-                                                                     'price_unit': line['amount_total'] / line[
-                                                                         'quantity']})]
-                            record.order_id.order_line.filtered(lambda r: r.product_set_id.id == k.id).write(
-                                {'set_id': record.order_id.sets_line.filtered(lambda r: r.product_set_id.id == k.id)[
-                                    0].id})
-                        else:
-                            for set_line in set_lines:
-                                qty = set_line.quantity > 0 and set_line.quantity or 1.0
-                                set_line.write({'amount_total': line['amount_total'],
-                                                'price_unit': line['amount_total'] / qty})
-                            if record.order_id.order_line.filtered(
-                                    lambda r: r.product_set_id.id == k.id and not r.set_id):
-                                record.order_id.order_line.filtered(lambda r: r.product_set_id.id == k.id).write(
-                                    {'set_id':
-                                         record.order_id.sets_line.filtered(lambda r: r.product_set_id.id == k.id)[
-                                             0].id})
+            self._get_product_set_recalculation()
         return result
 
     @api.multi
@@ -335,21 +278,29 @@ class SaleOrderSets(models.Model):
     def create(self, vals):
         result = super(SaleOrderSets, self).create(vals)
         if 'amount_total' not in vals:
+            lines = self.env['sale.order.line'].sudo()
             order_obj = self.env['sale.order'].sudo()
             sale_order_line = self.env['sale.order.line'].sudo()
             product_set = self.env['product.set'].browse(vals['product_set_id'])
-            for set in product_set:
+            for line_set in product_set:
                 amount_untaxed = 0.0
+                quantity = result.quantity
                 for set_line in product_set.set_lines:
                     line = sale_order_line.with_context(dict(self._context, block_pset=True)).create(
-                        order_obj.prepare_sale_order_line_set_data(vals['order_id'], set, set_line, self.quantity,
+                        order_obj.prepare_sale_order_line_set_data(vals['order_id'], line_set, set_line, quantity,
                                                                    result.id))
+                    lines |= line
                     price = line.price_unit * (1 - (line.discount or 0.0) / 100.0)
                     amount_untaxed += \
                         line.tax_id.compute_all(price, line.order_id.currency_id, line.product_uom_qty,
                                                 product=line.product_id,
                                                 partner=line.order_id.partner_shipping_id)['total_excluded']
-                result.write({'amount_total': amount_untaxed, 'price_unit': amount_untaxed / result.quantity})
+                if line_set.single_use:
+                    quantity = len(lines.ids) * quantity
+                result.write({
+                    'amount_total': amount_untaxed,
+                    'quantity': quantity,
+                    'price_unit': amount_untaxed / quantity})
         return result
 
     @api.multi
@@ -365,16 +316,5 @@ class SaleOrderSets(models.Model):
         res = []
         for ref in self:
             res.append((ref.id, "%s/%s" % (
-            ref.order_id.name, ref.product_set_id and ref.product_set_id.display_name or 'not sets')))
+                ref.order_id.name, ref.product_set_id and ref.product_set_id.display_name or 'not sets')))
         return res
-
-    # @api.onchange('quantity')
-    # def onchange_quantity(self):
-    #    self.ensure_one()
-    #    if self.quantity:
-    #        total = 0.0
-    #        for line in self.set_lines:
-    #            quantity = sum(x.quantity for x in self.product_set_id.mapped('set_lines').filtered(lambda r: r.product_id.id == line.product_id.id))
-    #            line.update({'product_uom_qty': self.quantity*quantity})
-    #            total += line.price_subtotal
-    #        self.update({'amount_total': total, 'price_unit': total/self.quantity})

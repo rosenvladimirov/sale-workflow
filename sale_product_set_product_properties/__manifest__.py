@@ -11,9 +11,9 @@ Product set informations about Product properties
 """,
     'author': 'Rosen Vladimirov, dXFactory Ltd.',
     'depends': [
-                'product_properties',
-                'sale_product_set',
-                ],
+        'product_properties',
+        'sale_product_set',
+    ],
     'data': [
         'views/sale_views.xml',
         'views/stock_picking_views.xml',

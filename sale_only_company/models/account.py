@@ -16,8 +16,9 @@ class AccountMove(models.Model):
     @api.depends('line_ids.partner_contact_id')
     def _compute_partner_id(self):
         for move in self:
-            partner_contact = move.line_ids.mapped('partner_contact_id')
-            move.partner_contact_id = partner_contact.id if len(partner_contact) == 1 else False
+            if len(move.line_ids.ids) > 0:
+                partner_contact = move.line_ids.mapped('partner_contact_id')
+                move.partner_contact_id = partner_contact.id if len(partner_contact) == 1 else False
 
 
 class AccountMoveLine(models.Model):

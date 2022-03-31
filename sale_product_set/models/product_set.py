@@ -101,6 +101,7 @@ class ProductSet(models.Model):
 
     subtotal = fields.Boolean('Add subtotal', default=True)
     pagebreak = fields.Boolean('Add pagebreak')
+    single_use = fields.Boolean('Single', help='Use only for single replace')
 
 
     @api.depends('display_name')

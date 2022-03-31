@@ -9,9 +9,10 @@ from odoo import api, fields, models, _
 class StockLandedCost(models.Model):
     _name = 'sale.order.picking.planner'
     _description = 'Sale Order picking planner'
-    _inherit = ['mail.thread', 'mail.activity.mixin']
+    # _inherit = ['mail.thread', 'mail.activity.mixin']
 
     sale_order_id = fields.Many2one('sale.order', 'Sale order', required=True, copy=False)
+    # sale_order_line_id = fields.Many2one('sale.order.line', 'Sale Order Line', copy=False)
     picking_id = fields.Many2one('stock.picking', 'Stock picking', copy=False)
     partner_id = fields.Many2one('res.partner', 'Destination', copy=False)
     confirmation_date = fields.Datetime(string='Confirmation Date', readonly=True, index=True,
@@ -55,11 +56,12 @@ class StockLandedCost(models.Model):
         if not res:
             partners = partner_dest_id or self.env['res.partner']
             for partner in partners:
-                res = self.env['sale.order.picking.planner'].create({
+                res |= self.env['sale.order.picking.planner'].create({
                     'partner_id': partner.id,
                     'picking_id': picking_id and picking_id.id,
                     'product_id': sale_line_id.product_id.id,
                     'sale_qty': partner == partner_dest_id and sale_line_id.product_uom_qty or 0.0,
                     'sale_order_id': sale_line_id.order_id.id,
+                    # 'sale_order_line_id': sale_line_id.id,
                 })
         return res

@@ -90,6 +90,7 @@
                             <group>
                                 <field name="subtotal"/>
                                 <field name="pagebreak"/>
+                                <field name="single_use"/>
                             </group>
                             <group>
                                 <field name="type"/>

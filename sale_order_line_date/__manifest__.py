@@ -28,6 +28,7 @@
         "views/sale_order_view.xml",
         'views/report_sale_templates.xml',
         'views/sale_order_line_date.xml',
+        'report/sale_report_views.xml',
     ],
     "installable": True,
 }

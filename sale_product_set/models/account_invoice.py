@@ -9,13 +9,16 @@ from odoo.addons import decimal_precision as dp
 import math
 
 import logging
+
 _logger = logging.getLogger(__name__)
 
 
 class AccountInvoice(models.Model):
     _inherit = 'account.invoice'
 
-    sets_line = fields.One2many('account.invoice.sets', 'invoice_id', string='Invoice Sets Lines', states={'cancel': [('readonly', True)], 'done': [('readonly', True)]}, copy=True, auto_join=True)
+    sets_line = fields.One2many('account.invoice.sets', 'invoice_id', string='Invoice Sets Lines',
+                                states={'cancel': [('readonly', True)], 'done': [('readonly', True)]}, copy=True,
+                                auto_join=True)
     has_sets = fields.Boolean(string="Has sets", compute="_compute_has_sets")
     print_sets = fields.Boolean("Ungroup by sets")
     sets_lines = fields.One2many('product.set', compute="_compute_sets_lines", string='Invoice Sets Lines')
@@ -23,7 +26,7 @@ class AccountInvoice(models.Model):
     @api.multi
     def _compute_has_sets(self):
         for record in self:
-            record.has_sets = [x.id for x in record.invoice_line_ids if x.product_set_id != False]
+            record.has_sets = [x.id for x in record.invoice_line_ids if x.product_set_id]
 
     @api.multi
     def _compute_sets_lines(self):
@@ -45,33 +48,29 @@ class AccountInvoice(models.Model):
 
     @api.multi
     def order_lines_sets_layouted(self):
-        #self.ensure_one()
+        # self.ensure_one()
         report_pages_sets = [[]]
         for inv in self:
             if inv.has_sets:
                 moves = inv.invoice_line_ids.sorted(lambda r: r.product_set_id.id, reverse=True)
                 pset = self.env['product.set'].get_count_product_set(moves, trust=inv.sets_line)
-                # _logger.info("PSET %s" % pset)
+
                 for category, lines in groupby(moves, lambda l: l.product_set_id):
                     discount = 0.0
                     split_sets = False
                     qty = pset.get(category) and pset[category] or 1.0
-                    unit_price = sum([x.price_subtotal for x in inv.invoice_line_ids.sorted(lambda r: r.product_set_id.id, reverse=True) if x.product_set_id == category])/qty
-                    for_discount = [x.discount for x in inv.invoice_line_ids.sorted(lambda r: r.product_set_id.id, reverse=True) if x.product_set_id == category and x.price_unit > 0.0]
+                    unit_price = sum([x.price_subtotal for x in
+                                      inv.invoice_line_ids.sorted(lambda r: r.product_set_id.id, reverse=True) if
+                                      x.product_set_id == category]) / qty
+                    for_discount = [x.discount for x in
+                                    inv.invoice_line_ids.sorted(lambda r: r.product_set_id.id, reverse=True) if
+                                    x.product_set_id == category and x.price_unit > 0.0]
                     if for_discount:
                         discount = mean(for_discount)
-                    # _logger.info("PSET %s=%s*%s:%s" % (category, qty, unit_price, discount))
-                    # for pset_line in self.sets_line:
-                    #     if pset_line.product_set_id == category:
-                    #         pset_line.price_total = unit_price
-                    #         pset_line.quantity = qty
-                    # If last added category induced a pagebreak, this one will be on a new page
                     if report_pages_sets[-1] and report_pages_sets[-1][-1]['pagebreak']:
                         report_pages_sets.append([])
-                    # if not pset:
-                    #     qty = sum(x.quantity for x in inv.sets_line if x.product_set_id.id == category.id)
-                    #     unit_price = qty > 0.0 and category.subtotal/qty or category.subtotal
-                    for sale in self.sets_line.filtered(lambda r: r.product_set_id == category).mapped('sale_order_ids'):
+                    for sale in self.sets_line.filtered(lambda r: r.product_set_id == category).mapped(
+                            'sale_order_ids'):
                         split_sets = sale.sets_line.filtered(lambda r: r.product_set_id == category)
                         if split_sets:
                             split_sets = split_sets[0].split_sets
@@ -90,6 +89,7 @@ class AccountInvoice(models.Model):
                         'lines': list(lines),
                         'pset': category,
                         'split_sets': split_sets,
+                        'codes': False,
                     })
                     # _logger.info("Category %s" % report_pages_sets)
                 return report_pages_sets
@@ -98,9 +98,11 @@ class AccountInvoice(models.Model):
                     # If last added category induced a pagebreak, this one will be on a new page
                     if report_pages_sets[-1] and report_pages_sets[-1][-1]['pagebreak']:
                         report_pages_sets.append([])
-                    qty = sum(x.quantity for x in inv.invoice_line_ids if category and (x.layout_category_id and x.layout_category_id.id or False) == category.id)
-                    subtotal = sum(x.price_subtotal for x in inv.invoice_line_ids if category and (x.layout_category_id and x.layout_category_id.id or False) == category.id)
-                    unit_price = category and qty > 0.0 and subtotal/qty or 0.0
+                    qty = sum(x.quantity for x in inv.invoice_line_ids if
+                              category and (x.layout_category_id and x.layout_category_id.id or False) == category.id)
+                    subtotal = sum(x.price_subtotal for x in inv.invoice_line_ids if category and (
+                            x.layout_category_id and x.layout_category_id.id or False) == category.id)
+                    unit_price = category and qty > 0.0 and subtotal / qty or 0.0
                     # Append category to current report page
                     report_pages_sets[-1].append({
                         'name': category and category.name or _('Uncategorized'),
@@ -118,7 +120,21 @@ class AccountInvoiceLine(models.Model):
     _inherit = "account.invoice.line"
     _order = 'invoice_id, layout_category_id, product_set_id, sequence, id'
 
-    product_set_id = fields.Many2one('product.set', string='Product Set', change_default=True, ondelete='restrict', copy=True)
+    product_set_id = fields.Many2one('product.set', 'Product Set',
+                                     compute='_get_from_so_po',
+                                     store=True,
+                                     change_default=True,
+                                     ondelete='restrict',
+                                     copy=True)
+
+    @api.multi
+    def _get_from_so_po(self):
+        for record in self:
+            # _logger.info("SALES LINES %s" % record.sale_line_ids)
+            if record.purchase_line_id and record.purchase_line_id.product_set_id:
+                record.product_set_id = record.purchase_line_id.product_set_id
+            if len(record.sale_line_ids.ids) > 0:
+                record.product_set_id = record.sale_line_ids.mapped('product_set_id')[0]
 
     def _set_additional_fields(self, invoice):
         for sale_order_line in self.sale_line_ids:
@@ -126,26 +142,22 @@ class AccountInvoiceLine(models.Model):
             for order in sale_order_line.order_id:
                 sets = order.sets_line
                 for line in sets:
-                    pset = invoice.sets_line.search([('invoice_id', '=', invoice.id), ('product_set_id', '=', line.product_set_id.id)])
-                    #_logger.info("Sets %s:%s" % (line, pset))
+                    pset = invoice.sets_line.search(
+                        [('invoice_id', '=', invoice.id), ('product_set_id', '=', line.product_set_id.id)])
+                    # _logger.info("Sets %s:%s" % (line, pset))
                     if pset:
                         if order.id not in [x.id for x in pset.sale_order_ids]:
-                            pset.write({'invoice_id': invoice.id, 'amount_total': line.amount_total, 'quantity': line.quantity, 'sale_order_ids': [(6, False, [x.id for x in pset.sale_order_ids] + [order.id])]})
+                            pset.write(
+                                {'invoice_id': invoice.id, 'amount_total': line.amount_total, 'quantity': line.quantity,
+                                 'sale_order_ids': [(6, False, [x.id for x in pset.sale_order_ids] + [order.id])]})
                         else:
-                            pset.write({'invoice_id': invoice.id, 'amount_total': line.amount_total, 'quantity': line.quantity})
+                            pset.write({'invoice_id': invoice.id, 'amount_total': line.amount_total,
+                                        'quantity': line.quantity})
                     else:
-                        invoice.sets_line.create({'invoice_id': invoice.id, 'product_set_id': line.product_set_id.id, 'sale_order_ids': [(6, False, [order.id])], 'quantity': line.quantity, 'amount_total': line.amount_total})
+                        invoice.sets_line.create({'invoice_id': invoice.id, 'product_set_id': line.product_set_id.id,
+                                                  'sale_order_ids': [(6, False, [order.id])], 'quantity': line.quantity,
+                                                  'amount_total': line.amount_total})
         super(AccountInvoiceLine, self)._set_additional_fields(invoice)
-
-    # @api.multi
-    # def write(self, vals):
-    #     res = super(AccountInvoiceLine, self).write(vals)
-    #     if vals.get('product_set_id'):
-    #         moves = res.invoice_id.invoice_line_ids.sorted(lambda r: r.product_set_id.id, reverse=True)
-    #         pset = self.env['product.set'].get_count_product_set(moves)
-    #         for line in pset.items():
-    #             res.invoice_id.sets_line =
-    #     return res
 
 
 class AccountInvoiceSets(models.Model):
@@ -155,8 +167,8 @@ class AccountInvoiceSets(models.Model):
 
     @api.one
     @api.depends('amount_total', 'invoice_id.tax_line_ids',
-        'invoice_id.partner_id', 'invoice_id.currency_id', 'invoice_id.company_id',
-        'invoice_id.date_invoice', 'invoice_id.date')
+                 'invoice_id.partner_id', 'invoice_id.currency_id', 'invoice_id.company_id',
+                 'invoice_id.date_invoice', 'invoice_id.date')
     def _compute_price(self):
         currency = self.invoice_id and self.invoice_id.currency_id or None
         price = self.amount_total
@@ -167,26 +179,33 @@ class AccountInvoiceSets(models.Model):
         self.price_subtotal = price_subtotal_signed = taxes['total_excluded'] if taxes else price
         self.price_total = taxes['total_included'] if taxes else self.price_subtotal
         if self.invoice_id.currency_id and self.invoice_id.currency_id != self.invoice_id.company_id.currency_id:
-            price_subtotal_signed = self.invoice_id.currency_id.with_context(date=self.invoice_id._get_currency_rate_date()).compute(price_subtotal_signed, self.invoice_id.company_id.currency_id)
+            price_subtotal_signed = self.invoice_id.currency_id.with_context(
+                date=self.invoice_id._get_currency_rate_date()).compute(price_subtotal_signed,
+                                                                        self.invoice_id.company_id.currency_id)
             sign = self.invoice_id.type in ['in_refund', 'out_refund'] and -1 or 1
             self.price_subtotal_signed = price_subtotal_signed * sign
 
-    invoice_id = fields.Many2one('account.invoice', string='Invoice Reference', required=True, ondelete='cascade', index=True, copy=False)
+    invoice_id = fields.Many2one('account.invoice', string='Invoice Reference', required=True, ondelete='cascade',
+                                 index=True, copy=False)
     sequence = fields.Integer(string='Sequence', default=10)
     currency_id = fields.Many2one(related='invoice_id.currency_id', store=True, string='Currency', readonly=True)
     company_id = fields.Many2one(related='invoice_id.company_id', string='Company', store=True, readonly=True)
     invoice_partner_id = fields.Many2one(related='invoice_id.partner_id', store=True, string='Customer')
-    sale_order_ids = fields.Many2many('sale.order', 'sale_order_invoice_rel', 'invoice_id', 'order_id', string='Sales Order', readonly=True, copy=False)
-    company_currency_id = fields.Many2one('res.currency', related='invoice_id.company_currency_id', readonly=True, related_sudo=False)
+    sale_order_ids = fields.Many2many('sale.order', 'sale_order_invoice_rel', 'invoice_id', 'order_id',
+                                      string='Sales Order', readonly=True, copy=False)
+    company_currency_id = fields.Many2one('res.currency', related='invoice_id.company_currency_id', readonly=True,
+                                          related_sudo=False)
 
-    product_set_id = fields.Many2one('product.set', string='Product Set', change_default=True, ondelete='restrict', required=True)
+    product_set_id = fields.Many2one('product.set', string='Product Set', change_default=True, ondelete='restrict',
+                                     required=True)
     quantity = fields.Float(string='Quantity', digits=dp.get_precision('Product Sets Qty'), required=True, default=1.0)
     amount_total = fields.Monetary(string='Total')
 
     price_subtotal = fields.Monetary(string='Amount',
-        store=True, readonly=True, compute='_compute_price', help="Total amount without taxes")
+                                     store=True, readonly=True, compute='_compute_price',
+                                     help="Total amount without taxes")
     price_total = fields.Monetary(string='Amount',
-        store=True, readonly=True, compute='_compute_price', help="Total amount with taxes")
+                                  store=True, readonly=True, compute='_compute_price', help="Total amount with taxes")
     price_subtotal_signed = fields.Monetary(string='Amount Signed', currency_field='company_currency_id',
-        store=True, readonly=True, compute='_compute_price',
-        help="Total amount in the currency of the company, negative for credit note.")
+                                            store=True, readonly=True, compute='_compute_price',
+                                            help="Total amount in the currency of the company, negative for credit note.")
