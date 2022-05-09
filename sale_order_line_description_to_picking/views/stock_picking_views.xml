@@ -6,11 +6,40 @@
         <field name="inherit_id" ref="stock.view_picking_form" />
         <field name="arch" type="xml">
             <xpath expr="//field[@name='move_line_ids']/tree/field[@name='product_id']" postion="after">
-                <field name="ref_description"/>
+                <field name="ref_description" readonly="0"/>
+                <field name="extra_description"/>
             </xpath>
             <xpath expr="//field[@name='move_lines']/tree/field[@name='product_id']" postion="after">
                 <field name="ref_description"/>
             </xpath>
+        </field>
+    </record>
+    <record id="view_stock_move_operations" model="ir.ui.view">
+        <field name="name">stock.move.operations.form</field>
+        <field name="model">stock.move</field>
+        <field name="priority">1000</field>
+        <field name="inherit_id" ref="stock.view_stock_move_operations"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group" position="inside">
+                <group>
+                    <field name="sale_id" invisioble="1" readonly="1"/>
+                    <field name="purchase_id" invisioble="1" readonly="1"/>
+                    <field name="sale_line_id" option="{'no_create_edit': True}" domain="[('order_id', '=', sale_id)]"/>
+                    <field name="purchase_line_id" option="{'no_create_edit': True}" domain="[('order_id', '=', purchase_id)]"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_stock_move_line_operation_tree" model="ir.ui.view">
+        <field name="name">stock.move.line.operations.tree</field>
+        <field name="model">stock.move.line</field>
+        <field name="priority">1000</field>
+        <field name="inherit_id" ref="stock.view_stock_move_line_operation_tree"/>
+        <field name="arch" type="xml">
+            <field name="result_package_id" position="after">
+                <field name="ref_description" readonly="0"/>
+                <field name="extra_description"/>
+            </field>
         </field>
     </record>
 </odoo>

@@ -195,9 +195,15 @@ class SaleOrderLine(models.Model):
         return max(base_price, final_price)
 
     @api.multi
-    def _get_product_set_recalculation(self):
+    def _get_product_set_recalculation(self, vals):
         for record in self:
-            product_set = {record.product_set_id: {'amount_total': 0.0, 'quantity': 0.0}}
+            if record.product_set_id:
+                product_set_id = record.product_set_id
+            elif vals.get('product_set_id'):
+                product_set_id = self.env['product.set'].browse(vals['product_set_id'])
+            else:
+                return
+            product_set = {product_set_id: {'amount_total': 0.0, 'quantity': 0.0}}
             for line in record.order_id.order_line.filtered(lambda r: r.product_set_id):
                 qty = sum([x.quantity for x in
                            line.product_set_id.set_lines.filtered(lambda r: r.product_id == line.product_id)])
@@ -210,6 +216,8 @@ class SaleOrderLine(models.Model):
                 quantity = line['quantity']
                 if k.single_use:
                     quantity = quantity * record.product_uom_qty
+                if quantity == 0:
+                    quantity = 1.0
                 amount_total = line['amount_total']
                 set_line = record.order_id.sets_line.filtered(lambda r: r.product_set_id.id == k.id)
                 if not set_line:
@@ -235,14 +243,14 @@ class SaleOrderLine(models.Model):
     def create(self, vals):
         res = super(SaleOrderLine, self).create(vals)
         if 'product_set_id' in vals and not self._context.get('block_pset', False):
-            res._get_product_set_recalculation()
+            res._get_product_set_recalculation(vals)
         return res
 
     @api.multi
     def write(self, values):
         result = super(SaleOrderLine, self).write(values)
         if 'product_set_id' in values and not self._context.get('block_pset', False):
-            self._get_product_set_recalculation()
+            self._get_product_set_recalculation(values)
         return result
 
     @api.multi

@@ -132,15 +132,15 @@ class SaleOrder(models.Model):
         })
         return invoice_vals
 
-    @api.multi
-    def _action_confirm(self):
-        for order in self.filtered(lambda order: order.partner_contact_id not in order.message_partner_ids):
-            order.message_subscribe([order.partner_contact_id.id])
-        for res in self:
-            mail_channel_obj = self.env['mail.channel']
-            channel = mail_channel_obj.sudo().channel_get_extend([res.user_id.partner_id.id, res.partner_contact_id.name and res.partner_contact_id.id or res.company_id.partner_id.id])
-            mail_channel = mail_channel_obj.sudo().browse(channel['id'])
-            if mail_channel:
-                message_content = _('The sale order: %s were confirmed') % res.name
-                mail_channel.with_context(mail_create_nosubscribe=True).message_post(author_id=res.partner_contact_id.id, email_from=False, body=message_content, message_type='comment', subtype='mail.mt_comment', content_subtype='plaintext')
-        return super(SaleOrder, self)._action_confirm()
+    # @api.multi
+    # def _action_confirm(self):
+    #     for order in self.filtered(lambda order: order.partner_contact_id not in order.message_partner_ids):
+    #         order.message_subscribe([order.partner_contact_id.id])
+        # for res in self:
+        #     mail_channel_obj = self.env['mail.channel']
+        #     channel = mail_channel_obj.sudo().channel_get_extend([res.user_id.partner_id.id, res.partner_contact_id.name and res.partner_contact_id.id or res.company_id.partner_id.id])
+        #     mail_channel = mail_channel_obj.sudo().browse(channel['id'])
+        #     if mail_channel:
+        #         message_content = _('The sale order: %s were confirmed') % res.name
+        #         mail_channel.with_context(mail_create_nosubscribe=True).message_post(author_id=res.partner_contact_id.id, email_from=False, body=message_content, message_type='comment', subtype='mail.mt_comment', content_subtype='plaintext')
+        # return super(SaleOrder, self)._action_confirm()

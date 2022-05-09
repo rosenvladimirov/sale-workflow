@@ -9,11 +9,12 @@ class SaleReport(models.Model):
     _inherit = "sale.report"
 
     co_name = fields.Char('Customer PO')
+    co_date = fields.Date('Customer PO Date', readonly=True)
 
     def _select(self):
         select_str = super(SaleReport, self)._select()
         select_str += """,
-                ds.name as co_name
+                ds.name as co_name, ds.date_confirmed as co_date
         """
         return select_str
 
@@ -27,6 +28,6 @@ class SaleReport(models.Model):
     def _group_by(self):
         group_by_str = super(SaleReport, self)._group_by()
         group_by_str += """,
-                ds.name
+                ds.name, ds.date_confirmed
         """
         return group_by_str

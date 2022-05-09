@@ -18,6 +18,7 @@
     "category": "Sales Management",
     "license": "AGPL-3",
     "depends": [
+        "sale",
         "sale_order_dates",
         "datetime_formatter",
         "sale_order_variant_mgmt",

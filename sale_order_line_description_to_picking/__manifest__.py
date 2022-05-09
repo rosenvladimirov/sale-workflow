@@ -12,6 +12,8 @@
     "depends": [
         "sale",
         "stock",
+        "sale_stock",
+        'purchase',
     ],
     "data": [
         "views/stock_picking_views.xml",

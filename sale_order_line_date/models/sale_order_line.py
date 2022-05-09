@@ -11,6 +11,7 @@ class SaleOrderLineDate(models.Model):
     _order = "requested_date"
 
     requested_date = fields.Date(required=True)
+    date_produced = fields.Date(string='Produced Date', required=True)
     date_confirmed = fields.Date(string='Confirmed Date', required=True, index=True)
     product_uom_qty = fields.Float(string='Quantity', digits=dp.get_precision('Product Unit of Measure'), required=True, default=1.0)
     note = fields.Text("Note", translate=True)

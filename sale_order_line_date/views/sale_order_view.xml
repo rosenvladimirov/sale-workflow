@@ -7,7 +7,7 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='order_line']/form/field[@name='name']" position="after">
                 <separator string="Requested dates plan"/>
-                <field nolabel="1" colspan="4" name="requested_date_ids" widget="one2many_selection" context="{'default_product_uom_qty': product_uom_qty}">
+                <field nolabel="1" colspan="4" name="requested_date_ids" widget="one2many" context="{'default_product_uom_qty': product_uom_qty}">
                     <tree string="Customer order data" editable="bottom">
                         <field name="requested_date"/>
                         <field name="date_confirmed"/>
