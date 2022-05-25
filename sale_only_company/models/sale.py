@@ -37,16 +37,16 @@ class SaleOrder(models.Model):
         channel = mail_channel_obj.sudo().channel_get_extend(list(
             {res.user_id.partner_id and res.user_id.partner_id.id or res.company_id.partner_id.id,
              res.partner_contact_id.name and res.partner_contact_id.id or res.company_id.partner_id.id}))
-        mail_channel = mail_channel_obj.sudo().browse(channel['id'])
-        if mail_channel:
-            message_content = _('Created a new sale order: %s') % res.name
-            mail_channel.with_context(mail_create_nosubscribe=True).message_post(
-                author_id=res.partner_contact_id.id,
-                email_from=False,
-                body=message_content,
-                message_type='comment',
-                subtype='mail.mt_comment',
-                content_subtype='plaintext')
+        # mail_channel = mail_channel_obj.sudo().browse(channel['id'])
+        # if mail_channel:
+        #     message_content = _('Created a new sale order: %s') % res.name
+        #     mail_channel.with_context(mail_create_nosubscribe=True).message_post(
+        #         author_id=res.partner_contact_id.id,
+        #         email_from=False,
+        #         body=message_content,
+        #         message_type='comment',
+        #         subtype='mail.mt_comment',
+        #         content_subtype='plaintext')
         return res
 
     @api.multi
@@ -55,10 +55,10 @@ class SaleOrder(models.Model):
                 and values['partner_contact_id'] not in [x.partner_id.id for x in self.message_follower_ids]:
             mail_channel_obj = self.env['mail.channel']
             channel = mail_channel_obj.sudo().channel_get_extend([values['partner_contact_id']])
-            mail_channel = mail_channel_obj.sudo().browse(channel['id'])
-            if not mail_channel:
-                values['message_follower_ids'] = self.env['mail.followers']._add_follower_command(self._name, [], {values['partner_contact_id']: None}, {})[0]
-            self.message_subscribe([values['partner_contact_id']])
+            # mail_channel = mail_channel_obj.sudo().browse(channel['id'])
+            # if not mail_channel:
+            #     values['message_follower_ids'] = self.env['mail.followers']._add_follower_command(self._name, [], {values['partner_contact_id']: None}, {})[0]
+            # self.message_subscribe([values['partner_contact_id']])
         return super(SaleOrder, self).write(values)
 
     @api.onchange('partner_contact_id')
