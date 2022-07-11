@@ -247,11 +247,12 @@ class SaleOrderLine(models.Model):
         return res
 
     @api.multi
-    def write(self, values):
-        result = super(SaleOrderLine, self).write(values)
-        if 'product_set_id' in values and not self._context.get('block_pset', False):
-            self._get_product_set_recalculation(values)
-        return result
+    def write(self, vals):
+        res = super(SaleOrderLine, self).write(vals)
+        if 'product_set_id' in vals and not self._context.get('block_pset', False):
+            self._get_product_set_recalculation(vals)
+        _logger.info("SALE ORDER %s\n%s" % (vals, self._context))
+        return res
 
     @api.multi
     def _prepare_procurement_values(self, group_id=False):

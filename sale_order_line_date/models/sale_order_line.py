@@ -3,6 +3,7 @@
 
 from odoo import api, fields, models, _
 from odoo.addons import decimal_precision as dp
+from odoo.osv import expression
 
 
 class SaleOrderLineDate(models.Model):
@@ -17,7 +18,7 @@ class SaleOrderLineDate(models.Model):
     note = fields.Text("Note", translate=True)
     name = fields.Char('Customer reference')
     separate = fields.Boolean('Separate picking')
-    # display_name = fields.Char('Name', compute="_compute_display_name")
+    display_name = fields.Char('Name', compute="_compute_display_name")
     requested_sales_ids = fields.Many2many(comodel_name="sale.order.line",
                                           relation='sale_order_line_sale_order_line_dates_rel',
                                           column1='sale_order_line_dates_id',
@@ -26,15 +27,15 @@ class SaleOrderLineDate(models.Model):
     sale_product_uom_qty = fields.Float(string='Sale Quantity', digits=dp.get_precision('Product Unit of Measure'),
                                         compute="_sale_product_uom_qty")
 
-    # @api.multi
-    # def _compute_display_name(self):
-    #     for record in self:
-    #         if record.requested_date and (record.name or record.product_uom_qty):
-    #             record.display_name = "%s::%s" % (self.env["res.lang"].datetime_formatter(record.requested_date, template="MODE_DATE"), record.name or record.product_uom_qty)
-    #         elif record.requested_date:
-    #             record.display_name = "%s" % (self.env["res.lang"].datetime_formatter(record.requested_date, template="MODE_DATE"))
-    #         else:
-    #             record.display_name = record.name
+    @api.multi
+    def _compute_display_name(self):
+        for record in self:
+            if record.requested_date and (record.name or record.product_uom_qty):
+                record.display_name = "%s::%s" % (self.env["res.lang"].datetime_formatter(record.requested_date, template="MODE_DATE"), record.name or record.product_uom_qty)
+            elif record.requested_date:
+                record.display_name = "%s" % (self.env["res.lang"].datetime_formatter(record.requested_date, template="MODE_DATE"))
+            else:
+                record.display_name = record.name
 
     @api.multi
     def _sale_product_uom_qty(self):
@@ -50,6 +51,17 @@ class SaleOrderLineDate(models.Model):
             else:
                 res.append((ref.id, "%s" % (self.env["res.lang"].datetime_formatter(ref.requested_date, template="MODE_DATE"))))
         return res
+
+    @api.model
+    def name_search(self, name, args=None, operator='ilike', limit=100):
+        args = args or []
+        domain = []
+        if name:
+            domain = ['|', ('requested_date', operator, name), ('name', operator, name)]
+            if operator in expression.NEGATIVE_TERM_OPERATORS:
+                domain = ['&', '!'] + domain[1:]
+        requested_date = self.search(domain + args, limit=limit)
+        return requested_date.name_get()
 
 
 class SaleOrderLine(models.Model):

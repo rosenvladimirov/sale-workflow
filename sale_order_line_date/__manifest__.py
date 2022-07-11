@@ -23,6 +23,7 @@
         "datetime_formatter",
         "sale_order_variant_mgmt",
         "report_theming",
+        "product_properties",
     ],
     "data": [
         "security/ir.model.access.csv",

@@ -50,3 +50,20 @@ class StockPicking(models.Model):
 
     requested_date_id = fields.Many2one(related="group_id.requested_date_id", string="Requested dates plan", store=True)
 
+    # @api.onchange('location_id')
+    # @api.depends('move_lines')
+    # def onchange_location_id(self):
+    #     for record in self:
+    #         if record.location_id:
+    #             _logger.info("LOCATION %s" % record.location_id)
+    #             for line in record.move_lines.filtered(lambda r: r.state not in ('done', 'cancel')):
+    #                 _logger.info("LOCATION LINE %s" % line.location_id)
+    #                 line.location_id = record.location_id
+    #
+    # @api.onchange('location_dest_id')
+    # @api.depends('move_lines')
+    # def onchange_location_dest_id(self):
+    #     for record in self:
+    #         if record.location_dest_id:
+    #             for line in record.move_lines.filtered(lambda r: r.state not in ('done', 'cancel')):
+    #                 line.location_dest_id = record.location_dest_id

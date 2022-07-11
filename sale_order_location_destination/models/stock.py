@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
-from itertools import groupby
 
 from odoo import api, fields, models
+import logging
+_logger = logging.getLogger(__name__)
 
 
 class StockMove(models.Model):
@@ -32,3 +33,19 @@ class StockMove(models.Model):
                             sale_line_id=line,
                             picking_id=result.picking_id)
         return res
+
+
+class StockPicking(models.Model):
+    _inherit = 'stock.picking'
+
+    @api.multi
+    def write(self, vals):
+        if 'location_id' in vals or '':
+            for record in self:
+                for line in record.move_lines.filtered(lambda r: r.state not in ('done', 'cancel')):
+                    _logger.info("LOCATION LINE %s" % line.location_id)
+                    if 'location_id' in vals and vals['location_id']:
+                        line.update({'location_id': vals['location_id']})
+                    if 'location_dest_id' in vals and vals['location_dest_id']:
+                        line.update({'location_dest_id': vals['location_dest_id']})
+        return super(StockPicking, self).write(vals)

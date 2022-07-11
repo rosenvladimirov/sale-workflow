@@ -61,3 +61,10 @@ class SaleOrder(models.Model):
     def _compute_picking_planned(self):
         for record in self:
             record.picking_planned = len(record.picking_planned_ids.ids)
+
+    # @api.multi
+    # def unlink(self):
+    #     for record in self:
+    #         if len(record.picking_planned_ids.ids) > 0:
+    #             record.picking_planned_ids.unlink()
+    #     return super(SaleOrder, self).unlink()

@@ -11,7 +11,8 @@ class StockLandedCost(models.Model):
     _description = 'Sale Order picking planner'
     # _inherit = ['mail.thread', 'mail.activity.mixin']
 
-    sale_order_id = fields.Many2one('sale.order', 'Sale order', required=True, copy=False)
+    sale_order_id = fields.Many2one('sale.order', 'Sale order', required=True, copy=False, ondelete='cascade',
+                                    index=True)
     # sale_order_line_id = fields.Many2one('sale.order.line', 'Sale Order Line', copy=False)
     picking_id = fields.Many2one('stock.picking', 'Stock picking', copy=False)
     partner_id = fields.Many2one('res.partner', 'Destination', copy=False)
