@@ -147,7 +147,7 @@ class SaleOrderLine(models.Model):
         if 'requested_date_ids' in vals:
             res.requested_date_ids.with_context(dict(self._context,
                                                      force_product_set=True,
-                                                     default_product_tmpl_id=res.product_id.product_tmpl_id)).write({})
+                                                     default_product_tmpl_id=res.product_id.product_tmpl_id.id)).write({})
             res.product_set_id = res.requested_date_ids[0].product_set_id
         return res
 
@@ -160,7 +160,7 @@ class SaleOrderLine(models.Model):
                 record.requested_date_ids.\
                     with_context(dict(self._context,
                                       force_product_set=True,
-                                      default_product_tmpl_id=record.product_id.product_tmpl_id)).write({})
+                                      default_product_tmpl_id=record.product_id.product_tmpl_id.id)).write({})
                 record.product_set_id = record.requested_date_ids[0].product_set_id
             if 'product_set_id' in vals and vals['product_set_id']:
                 if 'invoice_lines' in vals or len(record.invoice_lines.ids) > 0:
