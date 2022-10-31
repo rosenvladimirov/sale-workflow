@@ -46,8 +46,9 @@ class ProductProperties(models.Model):
         return print_ids
 
     @api.model
-    def set_all_print_properties(self, res, lines, mode=None):
-        print_properties = super(ProductProperties, self).set_all_print_properties(res, lines, mode=mode)
+    def set_all_print_properties(self, res, lines, mode=None, default_res_model_id=False):
+        print_properties = super(ProductProperties, self).\
+            set_all_print_properties(res, lines, mode=mode, default_res_model_id=default_res_model_id)
         if print_properties:
             for print in print_properties:
                 print[2].update({

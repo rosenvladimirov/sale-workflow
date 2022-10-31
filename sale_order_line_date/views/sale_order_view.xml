@@ -5,6 +5,12 @@
         <field name="model">sale.order</field>
         <field name="inherit_id" ref="sale.view_order_form" />
         <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button type="object" name="view_sale_lines"
+                        class="oe_stat_button"
+                        string="Lines"
+                        icon="fa-building-o" attrs="{'invisible':[('state', '=', 'cancel'), ('order_line', '=', [])]}"/>
+            </xpath>
             <xpath expr="//field[@name='order_line']/form/field[@name='name']" position="after">
                 <separator string="Requested dates plan"/>
                 <field nolabel="1" colspan="4" name="requested_date_ids" widget="one2many" context="{'default_product_uom_qty': product_uom_qty}">
@@ -63,5 +69,30 @@
                 <field name="note"/>
             </form>
         </field>
+    </record>
+    <record id="view_order_line_tree" model="ir.ui.view">
+        <field name="name">sale.order.line.tree</field>
+        <field name="model">sale.order.line</field>
+        <field name="arch" type="xml">
+            <tree string="Sales Order Lines" editable="top">
+                <field name="order_id" invisible="1"/>
+                <field name="product_id"/>
+                <field name="name"/>
+                <field name="product_uom_qty" string="Qty"/>
+                <field name="product_uom" string="Unit of Measure" groups="product.group_uom"/>
+                <field name="price_unit"/>
+                <field name="requested_date_ids" widget="many2many_tags"/>
+                <field name="qty_delivered" readonly="1" force_save="1"/>
+                <field name="qty_invoiced" readonly="1" force_save="1"/>
+                <field name="qty_to_invoice" readonly="1" force_save="1"/>
+                <field name="tax_id" widget="many2many_tags"/>
+                <field name="price_subtotal" sum="Total" widget="monetary"/>
+            </tree>
+        </field>
+    </record>
+    <record model="ir.actions.act_window" id="action_sale_line_product_inside_tree">
+        <field name="name">Sale Order lines</field>
+        <field name="res_model">sale.order.line</field>
+        <field name="view_id" ref="view_order_line_tree"/>
     </record>
 </odoo>

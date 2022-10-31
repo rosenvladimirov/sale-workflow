@@ -10,6 +10,7 @@
     "license": "AGPL-3",
     "depends": [
         "sale",
+        "stock",
     ],
     "data": [
         "wizards/sale_orderLine_price_history.xml",

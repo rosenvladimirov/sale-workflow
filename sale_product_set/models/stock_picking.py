@@ -250,7 +250,7 @@ class Picking(models.Model):
                     })
                     _logger.info("PSET %s" % pset.get(category))
                 # _logger.info("Category %s" % report_pages_sets)
-                return report_pages_sets
+                # return report_pages_sets
             else:
                 for category, lines in groupby(moves, lambda l: l.product_id):
                     # If last added category induced a pagebreak, this one will be on a new page

@@ -22,3 +22,12 @@ class SaleOrder(models.Model):
                                                                        "note": _("Automatic create date"),
                                                                        })]})
         return super(SaleOrder, self).create(vals)
+
+    @api.multi
+    def view_sale_lines(self):
+        action = self.env.ref('sale_order_line_date.action_sale_line_product_inside_tree').read()[0]
+        action.update({
+            'context': {'default_order_id': self[0].id},
+            'domain': [('id', 'in', self[0].order_line.ids)]
+        })
+        return action

@@ -58,6 +58,7 @@ class SaleReportProduct(models.AbstractModel):
                     #     date_res[0] = [{self.env['product.template']: list(date_res[0][0].values())[0]}]
                     pages_save += [line.display_name]
                     res_save.append(date_res[0])
-            # _logger.info("FINAL RES %s\n%s" % (res_save, pages))
-            return res_save, headers, sub_headers, footer, pages_save
+            _logger.info("FINAL RES %s\n%s" % (res_save, pages_save))
+            if res_save:
+                return res_save, headers, sub_headers, footer, pages_save
         return res, headers, sub_headers, footer, pages

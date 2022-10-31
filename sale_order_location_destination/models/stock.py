@@ -25,7 +25,7 @@ class StockMove(models.Model):
                                 partner_dest_id=result.picking_id.partner_id,
                                 sale_line_id=line,
                                 picking_id=result.picking_id,
-                                qty=line.p)
+                                qty=sum([x.quantity_done for x in result.picking_id.move_lines]))
                 else:
                     if result.picking_id:
                         self.env['sale.order.picking.planner'].create_update_planning(
