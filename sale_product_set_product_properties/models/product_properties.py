@@ -78,6 +78,16 @@ class ProductProperties(models.Model):
                 })
         return print_properties
 
+    def _get_default_product_properties_ids(self, categ_ids, product, default=False):
+        res = super(ProductProperties, self)._get_default_product_properties_ids(categ_ids, product, default=default)
+        if product._name == 'product.set':
+            for line in res:
+                if len(line) == 3:
+                    line[2].update({
+                        'product_set_id': product.id,
+                    })
+        return res
+
 
 class ProductPropertiesType(models.Model):
     _inherit = "product.properties.type"

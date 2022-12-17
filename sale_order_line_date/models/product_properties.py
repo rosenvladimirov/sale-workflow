@@ -28,33 +28,33 @@ class ProductProperties(models.Model):
             if not rec.model_obj_id and rec.type_field_model == 'sale.order.line.dates':
                 rec.model_obj_id = rec.requested_date_id.id
 
-    @api.model
-    def get_print_ids(self, print_ids, res, lines, mode=None):
-        print_ids = super(ProductProperties, self).get_print_ids(print_ids, res, lines, mode=mode)
-        requested_date_ids = False
-        if res._name == 'sale.order':
-            requested_date_ids = lines.mapped('requested_date_ids')
-        elif res._name == 'account.invoice' and res.type in ('out_invoice', 'out_refund'):
-            requested_date_ids = lines.mapped('sale_line_id').mapped('requested_date_ids')
+    # @api.model
+    # def get_print_ids(self, print_ids, res, lines, mode=None):
+    #     print_ids = super(ProductProperties, self).get_print_ids(print_ids, res, lines, mode=mode)
+    #     requested_date_ids = False
+    #     if res._name == 'sale.order':
+    #         requested_date_ids = lines.mapped('requested_date_ids')
+    #     elif res._name == 'account.invoice' and res.type in ('out_invoice', 'out_refund'):
+    #         requested_date_ids = lines.mapped('sale_line_id').mapped('requested_date_ids')
+    #
+    #     for r in requested_date_ids:
+    #         if print_ids:
+    #             print_ids |= r.product_properties_ids
+    #         else:
+    #             print_ids = r.product_properties_ids
+    #     # _logger.info("PRINT PROPERTIES %s(%s)" % (print_ids, product_set_ids))
+    #     return print_ids
 
-        for r in requested_date_ids:
-            if print_ids:
-                print_ids |= r.product_properties_ids
-            else:
-                print_ids = r.product_properties_ids
-        # _logger.info("PRINT PROPERTIES %s(%s)" % (print_ids, product_set_ids))
-        return print_ids
-
-    @api.model
-    def set_all_print_properties(self, res, lines, mode=None, default_res_model_id=False):
-        print_properties = super(ProductProperties, self).\
-            set_all_print_properties(res, lines, mode=mode, default_res_model_id=default_res_model_id)
-        if print_properties:
-            for print in print_properties:
-                print[2].update({
-                    'print_set': True,
-                })
-        return print_properties
+    # @api.model
+    # def set_all_print_properties(self, res, lines, mode=None, default_res_model_id=False):
+    #     print_properties = super(ProductProperties, self).\
+    #         set_all_print_properties(res, lines, mode=mode, default_res_model_id=default_res_model_id)
+    #     if print_properties:
+    #         for print in print_properties:
+    #             print[2].update({
+    #                 'print_set': True,
+    #             })
+    #     return print_properties
 
 
 class ProductPropertiesType(models.Model):

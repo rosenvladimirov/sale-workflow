@@ -10,6 +10,7 @@ class SaleOrderLine(models.Model):
     @api.multi
     def _prepare_procurement_values(self, group_id=False):
         vals = super(SaleOrderLine, self)._prepare_procurement_values(group_id)
+        self.ensure_one()
         if self.name:
             vals.update({'ref_description': self.name})
         return vals

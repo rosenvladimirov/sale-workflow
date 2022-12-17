@@ -30,8 +30,8 @@ class SaleManageVariant(models.TransientModel):
         return res
 
     @api.model
-    def _get_order_line_values(self, value_x, value_y, order_line):
-        res = super(SaleManageVariant, self)._get_order_line_values(value_x, value_y, order_line)
+    def _get_order_line_values(self, value_x, value_y, order_line, product):
+        res = super(SaleManageVariant, self)._get_order_line_values(value_x, value_y, order_line, product)
         if order_line.requested_date_ids:
             res.update({
                 'requested_date_ids': [(6, False, order_line.requested_date_ids.ids)]
