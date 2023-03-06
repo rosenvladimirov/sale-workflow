@@ -36,7 +36,7 @@
             <field name="model">account.invoice.line</field>
             <field name="inherit_id" ref="account.view_invoice_line_form"/>
             <field name="arch" type="xml">
-                <field name="analytic_tag_ids" position="before">
+                <field name="account_id" position="before">
                     <field name="product_set_id"/>
                 </field>
             </field>

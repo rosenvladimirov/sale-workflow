@@ -134,7 +134,9 @@ class AccountInvoiceLine(models.Model):
             if record.purchase_line_id and record.purchase_line_id.product_set_id:
                 record.product_set_id = record.purchase_line_id.product_set_id
             if len(record.sale_line_ids.ids) > 0:
-                record.product_set_id = record.sale_line_ids.mapped('product_set_id')[0]
+                product_set_id = record.sale_line_ids.mapped('product_set_id')
+                if product_set_id:
+                    record.product_set_id = product_set_id[0]
 
     def _set_additional_fields(self, invoice):
         for sale_order_line in self.sale_line_ids:

@@ -45,16 +45,20 @@
                     <field name="sets_line"/>
                 </page>
             </xpath>
-            <field name="result_package_id" position="after">
-                <field name="mv_product_set_id" invisible="1"/>
-                <field name="product_set_id" context="{'company_test': True, 'default_product_set_id': mv_product_set_id}"/>
-            </field>
+<!--            <field name="result_package_id" position="after">-->
+<!--                <field name="mv_product_set_id" invisible="1"/>-->
+<!--                <field name="product_set_id" context="{'company_test': True, 'default_product_set_id': mv_product_set_id}"/>-->
+<!--            </field>-->
             <field name="is_quantity_done_editable" position="before">
                 <field name="product_set_ids" widget="many2many_tags" context="{'company_test': True}"/>
                 <field name="product_set_id" context="{'company_test': True}" invisible="1"/>
             </field>
             <xpath expr="//field[@name='move_line_ids']" position="attributes">
                 <attribute name="context">{'default_picking_id': id, 'default_location_id': location_id, 'default_location_dest_id': location_dest_id}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='move_line_ids']" position="inside">
+                <field name="mv_product_set_id" invisible="1"/>
+                <field name="product_set_id" context="{'company_test': True, 'default_product_set_id': mv_product_set_id}"/>
             </xpath>
             <xpath expr="//field[@name='move_lines']/tree" position="inside">
                 <field name="product_set_id" invisible="1"/>
