@@ -16,6 +16,27 @@
                     string="Add set"
                 />
             </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Product sets" name="product_sets">
+                    <field name="product_set_ids" mode="tree">
+                        <tree>
+                            <field name="order_id" invisible="1"/>
+                            <field name="product_set_id"/>
+                            <field name="quantity"/>
+                            <field name="price_unit"/>
+                            <field name="price_subtotal"/>
+                        </tree>
+                    </field>
+                </page>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/tree" position="inside">
+                <field name="product_set_id"
+                       options='{"no_create": True}'
+                       optional="hide"/>
+                <field name="product_set_line_id"
+                       optional="hide"
+                       context="{'search_default_product_set_id': product_set_id, 'default_product_set_id': product_set_id}"/>
+            </xpath>
         </field>
     </record>
 </odoo>

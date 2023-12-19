@@ -8,7 +8,11 @@
     "author": "Anybox, Odoo Community Association (OCA)",
     "version": "16.0.2.0.0",
     "website": "https://github.com/OCA/sale-workflow",
-    "depends": ["sale", "sale_management", "product_set"],
+    "depends": [
+        "sale",
+        "sale_management",
+        "product_set"
+    ],
     "data": [
         "security/ir.model.access.csv",
         "views/product_set.xml",

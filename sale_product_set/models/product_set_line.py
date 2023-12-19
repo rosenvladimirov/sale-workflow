@@ -13,10 +13,12 @@ class ProductSetLine(models.Model):
         self.ensure_one()
         return {
             "order_id": order.id,
+            "product_set_id": self.product_set_id.id,
             "product_id": self.product_id.id,
             "product_uom_qty": self.quantity * quantity,
             "product_uom": self.product_id.uom_id.id,
             "sequence": max_sequence + self.sequence,
             "discount": self.discount,
             "company_id": self.company_id.id,
+            "product_set_line_id": self.id
         }
