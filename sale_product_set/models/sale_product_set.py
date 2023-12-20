@@ -5,7 +5,7 @@ from odoo import api, fields, models, _
 class SaleProductSet(models.Model):
     _name = 'sale.product.set'
     _description = 'Sale Product Sets'
-    _auto = False
+    # _auto = False
 
     order_id = fields.Many2one('sale.order', 'Order', required=True)
     product_set_id = fields.Many2one('product.set', 'Product Set')

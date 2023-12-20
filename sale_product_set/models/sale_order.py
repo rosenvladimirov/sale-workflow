@@ -32,9 +32,15 @@ class SaleOrder(models.Model):
                 quantity = sum([l.quantity for l in product_set_id.set_line_ids.filtered(lambda r: r.product_id.id == compensation_product_id)]) or 1.0
                 total_quantity = [0.0] * 2
                 for order_line_id in lines:
-                    total_quantity[1] += order_line_id.price_subtotal
+                    if record.qty_delivered != 0.0:
+                        total_quantity[1] += order_line_id.amt_to_invoice
+                    else:
+                        total_quantity[1] += order_line_id.price_subtotal
                     if order_line_id.product_id.id == compensation_product_id:
-                        total_quantity[0] += order_line_id.product_uom_qty
+                        if record.qty_delivered != 0.0:
+                            total_quantity[0] += order_line_id.qty_delivered
+                        else:
+                            total_quantity[0] += order_line_id.product_uom_qty
 
                 _logger.info(f"VALUES {record}:{lines}:{product_set_id}:{total_quantity}:{quantity}")
                 record.product_set_ids |= self.env['sale.product.set'].create(
