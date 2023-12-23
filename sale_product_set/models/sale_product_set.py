@@ -8,6 +8,7 @@ class SaleProductSet(models.Model):
     # _auto = False
 
     order_id = fields.Many2one('sale.order', 'Order', required=True)
+    product_set_section_id = fields.Many2one('sale.order.line', 'Product Set Section')
     product_set_id = fields.Many2one('product.set', 'Product Set')
     quantity = fields.Float('Quantity', digits='Product Unit of Measure')
     price_unit = fields.Float('Unit Price', compute='_compute_price_unit', store=True, precompute=True)

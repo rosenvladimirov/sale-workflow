@@ -19,35 +19,58 @@ class SaleOrder(models.Model):
         compensation_product_id = self.with_company(self.env.company). \
             env.ref('product_set.compensation_product', raise_if_not_found=False).id
         for record in self:
-            _logger.info(f"ORDER LINE {record}:{record.order_line}")
             record.product_set_ids = False
+            product_set_ids = {}
             if not record.id:
                 continue
 
-            for product_set_id, lines in groupby(record.order_line.sorted(lambda r: r.product_set_id.id),
-                                                 key=lambda r: r.product_set_id):
-                if not product_set_id:
-                    continue
-                # line_product_set_id = product_set_id
-                quantity = sum([l.quantity for l in product_set_id.set_line_ids.filtered(lambda r: r.product_id.id == compensation_product_id)]) or 1.0
-                total_quantity = [0.0] * 2
-                for order_line_id in lines:
-                    if record.qty_delivered != 0.0:
-                        total_quantity[1] += order_line_id.amt_to_invoice
-                    else:
-                        total_quantity[1] += order_line_id.price_subtotal
-                    if order_line_id.product_id.id == compensation_product_id:
-                        if record.qty_delivered != 0.0:
-                            total_quantity[0] += order_line_id.qty_delivered
-                        else:
-                            total_quantity[0] += order_line_id.product_uom_qty
+            order_lines = record.order_line
+            # for ln in order_lines:
+            #     _logger.info(f"record: {ln.read(['display_type'])[0]}:{record.exists()}")
 
-                _logger.info(f"VALUES {record}:{lines}:{product_set_id}:{total_quantity}:{quantity}")
+            for product_set_section_id, lines in groupby(order_lines.sorted(lambda r: r.product_set_section_id.id),
+                                                         key=lambda r: r.product_set_section_id):
+                if not product_set_section_id:
+                    continue
+                product_set_id = product_set_section_id.product_set_id
+                quantity = sum([sl.quantity for sl in product_set_id.set_line_ids.
+                               filtered(lambda r: r.product_id.id == compensation_product_id)]) or 1.0
+
+                total_quantity = {
+                    'amount': 0.0,
+                    'quantity': quantity,
+                    'section_quantity': 0.0,
+                }
+                for order_line_id in lines:
+                    if order_line_id.qty_delivered != 0.0 and order_line_id.invoice_status == 'invoiced':
+                        total_quantity['amount'] += order_line_id.untaxed_amount_invoiced
+                    else:
+                        total_quantity['amount'] += order_line_id.price_subtotal
+                    if order_line_id.product_id.id == compensation_product_id:
+                        if order_line_id.qty_delivered != 0.0 and order_line_id.invoice_status == 'invoiced':
+                            total_quantity['section_quantity'] += order_line_id.qty_delivered
+                        else:
+                            total_quantity['section_quantity'] += order_line_id.product_uom_qty
+                product_set_section_id.write(
+                    product_set_section_id._get_update_product_set_section_values(total_quantity)
+                )
+                if not product_set_ids.get(product_set_id):
+                    product_set_ids[product_set_id] = {
+                        'amount': 0.0,
+                        'quantity': quantity,
+                        'section_quantity': 0.0,
+                    }
+                product_set_ids[product_set_id].update({
+                    'amount': product_set_ids[product_set_id]['amount'] + total_quantity['amount'],
+                    'section_quantity': product_set_ids[product_set_id]['section_quantity'] + total_quantity['section_quantity'],
+                })
+
+            for product_set_id, total_quantity in product_set_ids.items():
                 record.product_set_ids |= self.env['sale.product.set'].create(
-                    self.env['sale.product.set']._get_sale_product_set_value(
+                    record.product_set_ids._get_sale_product_set_value(
                         record,
                         product_set_id,
-                        total_quantity[1],
-                        total_quantity[0]/quantity,
-                    ))
-                # record.product_set_ids |= sale_product_set
+                        total_quantity['amount'],
+                        total_quantity['section_quantity'] / total_quantity['quantity'],
+                    )
+                )

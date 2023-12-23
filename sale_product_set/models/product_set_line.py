@@ -9,7 +9,7 @@ class ProductSetLine(models.Model):
 
     discount = fields.Float(string="Discount (%)", digits="Discount", default=0.0)
 
-    def prepare_sale_order_line_values(self, order, quantity, max_sequence=0):
+    def prepare_sale_order_line_values(self, set_line_id, order, quantity, max_sequence=0):
         self.ensure_one()
         return {
             "order_id": order.id,
@@ -20,5 +20,5 @@ class ProductSetLine(models.Model):
             "sequence": max_sequence + self.sequence,
             "discount": self.discount,
             "company_id": self.company_id.id,
-            "product_set_line_id": self.id
+            "product_set_line_id": set_line_id,
         }

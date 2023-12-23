@@ -2,7 +2,11 @@
 # Copyright 2016-2020 Camptocamp SA
 # @author Simone Orsi <simahawk@gmail.com>
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
+import logging
+
 from odoo import _, api, exceptions, fields, models
+
+_logger = logging.getLogger(__name__)
 
 
 class ProductSetAdd(models.TransientModel):
@@ -38,7 +42,7 @@ class ProductSetAdd(models.TransientModel):
     skip_existing_products = fields.Boolean(
         default=False,
         help="Enable this to not add new lines "
-        "for products already included in SO lines.",
+             "for products already included in SO lines.",
     )
 
     @api.depends_context("product_set_add__set_line_ids")
@@ -88,13 +92,23 @@ class ProductSetAdd(models.TransientModel):
         self._check_partner()
         order_lines = self._prepare_order_lines()
         if order_lines:
-            self.order_id.write({"order_line": order_lines})
+            max_sequence = self._get_max_sequence()
+            section = [(0, 0, self.product_set_id.prepare_sale_order_values(max_sequence + 1))]
+            if self.with_context(dict(self._context, create_new_set=True)).order_id.write({"order_line": section}):
+                product_set_section_id = self.order_id.order_line[-1]
+                for vals in order_lines:
+                    command, key, values = vals
+                    values.update({
+                        'product_set_section_id': product_set_section_id.id,
+                    })
+                # _logger.info(f"Preparing sale order line {order_lines}")
+                self.with_context(dict(self._context, create_new_set=True)).order_id.write({"order_line": order_lines})
         return order_lines
 
     def _prepare_order_lines(self):
         max_sequence = self._get_max_sequence()
         order_lines = []
-        order_lines.append((0, 0, self.product_set_id.prepare_sale_order_values(max_sequence + 1)))
+        # order_lines.append((0, 0, self.product_set_id.prepare_sale_order_values(max_sequence + 1)))
         for seq, set_line in enumerate(self._get_lines(), start=1):
             values = self.prepare_sale_order_line_data(set_line)
             # When we play with sequence widget on a set of product,
@@ -122,11 +136,10 @@ class ProductSetAdd(models.TransientModel):
     def prepare_sale_order_line_data(self, set_line, max_sequence=0):
         self.ensure_one()
         line_values = set_line.prepare_sale_order_line_values(
-            self.order_id, self.quantity, max_sequence=max_sequence
+            set_line.id, self.order_id, self.quantity, max_sequence=max_sequence
         )
         if set_line.display_type:
             line_values.update(
                 {"name": set_line.name, "display_type": set_line.display_type}
             )
-
         return line_values
