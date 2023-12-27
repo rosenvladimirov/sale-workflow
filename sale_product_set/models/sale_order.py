@@ -51,9 +51,8 @@ class SaleOrder(models.Model):
                             total_quantity['section_quantity'] += order_line_id.qty_delivered
                         else:
                             total_quantity['section_quantity'] += order_line_id.product_uom_qty
-                product_set_section_id.write(
-                    product_set_section_id._get_update_product_set_section_values(total_quantity)
-                )
+                product_set_section_id.write(product_set_section_id._get_values_product_set_mixin(total_quantity))
+
                 if not product_set_ids.get(product_set_id):
                     product_set_ids[product_set_id] = {
                         'amount': 0.0,

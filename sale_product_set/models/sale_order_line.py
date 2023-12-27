@@ -12,6 +12,9 @@ class SaleOrderLine(models.Model):
 
     product_set_section_id = fields.Many2one('sale.order.line', string='Sale Product Set Section')
 
+    def _get_values_product_set_mixin(self, total_quantity):
+        return self._get_update_product_set_section_values(total_quantity)
+
     @api.model_create_multi
     def create(self, vals_list):
         if not self._context.get('create_new_set'):
