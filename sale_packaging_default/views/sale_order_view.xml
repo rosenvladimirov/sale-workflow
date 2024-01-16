@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!-- Copyright 2023 Moduon Team S.L. <info@moduon.team>
      License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl). -->
-<data>
+<odoo>
     <record id="view_order_form_inherit_sale" model="ir.ui.view">
         <field name="name">Simplify packaging fields</field>
         <field name="model">sale.order</field>
@@ -38,4 +38,4 @@
             </xpath>
         </field>
     </record>
-</data>
+</odoo>
