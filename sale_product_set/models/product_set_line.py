@@ -14,9 +14,9 @@ class ProductSetLine(models.Model):
         return {
             "order_id": order.id,
             "product_set_id": self.product_set_id.id,
-            "product_id": self.product_id.id,
+            "product_id": self.product_id and self.product_id.id or self.product_tmpl_id.product_variant_id.id,
             "product_uom_qty": self.quantity * quantity,
-            "product_uom": self.product_id.uom_id.id,
+            "product_uom": self.product_id and self.product_id.uom_id.id or self.product_tmpl_id.product_variant_id.uom_id.id,
             "sequence": max_sequence + self.sequence,
             "discount": self.discount,
             "company_id": self.company_id.id,

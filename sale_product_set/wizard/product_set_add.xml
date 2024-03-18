@@ -28,6 +28,7 @@
                         domain="[('product_set_id', '=', product_set_id)]"
                     >
                         <tree>
+                            <field name="product_tmpl_id" options="{'no_open': True, 'no_create': True}"/>
                             <field
                                 name="product_id"
                                 options="{'no_open': True, 'no_create': True}"
